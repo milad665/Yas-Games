@@ -1,5 +1,8 @@
 # The public site (Firebase)
 
+The public edition also deploys to Azure Container Apps, for Little Sparks Plus: see
+[`infra/README.md`](../infra/README.md).
+
 Every push to `main` deploys three editions of the games:
 
 | Edition | Where | What's different |

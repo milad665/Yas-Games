@@ -6,6 +6,9 @@ COPY site/ site/
 COPY editions/ editions/
 COPY tools/build.mjs tools/
 ARG EDITION=yas
+# only the public edition uses these (its address for canonical links, and the Stripe donate link)
+ARG SITE_URL=""
+ARG DONATE_URL=""
 RUN node tools/build.mjs "$EDITION" --out /out
 
 FROM nginx:1.27-alpine
