@@ -169,13 +169,33 @@ jobs:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
 
+      - name: Log in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_PLAN_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Before the first deploy there is no state yet, and creating it is not the plan identity's
+      # job (it can only read). Then plan against an empty local state: everything will be created.
       - name: Init
-        run: >-
-          terraform init
-          -backend-config="resource_group_name=${{ vars.TFSTATE_RESOURCE_GROUP }}"
-          -backend-config="storage_account_name=${{ vars.TFSTATE_STORAGE_ACCOUNT }}"
-          -backend-config="container_name=${{ vars.TFSTATE_CONTAINER }}"
-          -backend-config="key=${{ matrix.environment }}.tfstate"
+        env:
+          KEY: ${{ matrix.environment }}.tfstate
+        run: |
+          EXISTS=$(az storage blob exists --auth-mode login \
+            --account-name "${{ vars.TFSTATE_STORAGE_ACCOUNT }}" \
+            --container-name "${{ vars.TFSTATE_CONTAINER }}" --name "$KEY" --query exists -o tsv)
+          if [ "$EXISTS" = true ]; then
+            terraform init \
+              -backend-config="resource_group_name=${{ vars.TFSTATE_RESOURCE_GROUP }}" \
+              -backend-config="storage_account_name=${{ vars.TFSTATE_STORAGE_ACCOUNT }}" \
+              -backend-config="container_name=${{ vars.TFSTATE_CONTAINER }}" \
+              -backend-config="key=$KEY"
+          else
+            echo "::notice::${{ matrix.environment }} has not been deployed yet: planning from scratch"
+            printf 'terraform {\n  backend "local" {}\n}\n' > backend_override.tf
+            terraform init
+          fi
 
       # compare against what is running now, so the plan shows only infrastructure changes
       # (the image changes on every deploy anyway). The plan identity can only read: no lock.
