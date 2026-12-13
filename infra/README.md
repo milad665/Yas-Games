@@ -35,6 +35,9 @@ push to main ──► build once ─► push sha-<commit> to the registry
   | `github-littlesparks-production` | GitHub environment `azure-production` | change the production resource group |
 
   The GitHub environments are called `azure-…` because `production` is already the homelab's.
+  The identities trust GitHub's *immutable* token subjects, which include the owner and
+  repository IDs (`repo:milad665@6799112/Yas-Games@1422462718:…`), so a renamed or re-created
+  repository can't use them (`github_subject_prefix` in `bootstrap/variables.tf`).
 - **Plans before applies.** Every deploy plans, shows the plan in the run summary, and applies
   exactly that plan.
 

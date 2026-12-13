@@ -3,10 +3,15 @@ variable "subscription_id" {
   type        = string
 }
 
-variable "github_repo" {
-  description = "owner/name of the GitHub repository whose workflows may deploy."
+variable "github_subject_prefix" {
+  description = <<-EOT
+    How GitHub names this repository in its OIDC tokens. The repository uses immutable subjects,
+    which include the owner and repository IDs (so a renamed or re-created repository can't take
+    over the identities). Look it up with:
+      gh api repos/milad665/Yas-Games/actions/oidc/customization/sub --jq .sub_claim_prefix
+  EOT
   type        = string
-  default     = "milad665/Yas-Games"
+  default     = "repo:milad665@6799112/Yas-Games@1422462718"
 }
 
 variable "name" {

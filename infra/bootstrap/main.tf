@@ -39,10 +39,10 @@ locals {
   tags = { project = "little-sparks", managed_by = "terraform-bootstrap" }
   # what each GitHub identity may run as: the OIDC subject GitHub puts in its token
   github_subjects = {
-    plan       = "repo:${var.github_repo}:pull_request"
-    build      = "repo:${var.github_repo}:ref:refs/heads/main"
-    staging    = "repo:${var.github_repo}:environment:azure-staging"
-    production = "repo:${var.github_repo}:environment:azure-production"
+    plan       = "${var.github_subject_prefix}:pull_request"
+    build      = "${var.github_subject_prefix}:ref:refs/heads/main"
+    staging    = "${var.github_subject_prefix}:environment:azure-staging"
+    production = "${var.github_subject_prefix}:environment:azure-production"
   }
 }
 
