@@ -3,6 +3,14 @@
 Search ads that reach **parents and teachers** who are looking for free, safe learning games
 for young children, and send them to https://kids.studioaices.com.
 
+**The ads are written for the free + Plus site** (14 free games and 10 more with Little Sparks Plus,
+see `editions/public/plus.json`). They no longer say "100% free", "free for every child", "no
+accounts" or "no in-app purchases", which would be untrue once Plus exists. Upload these files
+when Plus goes live; until then the previous, all-free wording is in git history (before December
+2026). If the split in `plus.json` changes, check the ads again: they name the free games
+(Mirror Painter, Letter Trace capitals, Counting Garden 1 to 10, Beep Boop Robot's first 12 levels,
+Story Books).
+
 Everything here is ready to import into **Google Ads Editor** (the CSV files), and it's all
 written out below too, so you can type it into the web interface if you prefer.
 
@@ -26,7 +34,8 @@ callouts and snippet values 25, display path 15), and every landing page returns
 and children don't search for this anyway. Every ad is written for parents ("for kids aged 3 to 7",
 "no ads", "no sign-up"). Don't add audience segments or age targeting below 18.
 
-**Don't add the Google tag to the site.** The site promises *no tracking*, and that's one of its
+**Don't add the Google tag to the site.** The site promises *no tracking* (the ads say "No Ads, No
+Tracking"; keep any analytics cookieless and free of personal data, or change that line), and that's one of its
 best selling points for parents (and keeps it clear of children's-privacy rules like COPPA and
 GDPR-K). So these campaigns don't use conversion tracking. Instead they use **Maximize clicks** with a
 cost cap per click: you pay only for visits, and you judge success by clicks, cost per click and
@@ -35,8 +44,9 @@ how many people find the site through Google Search Console.
 **Apply for Google Ad Grants if you can.** Registered non-profits get **US$10,000 per month of free
 Search ads** ([google.com/grants](https://www.google.com/grants/)). A free educational project for
 every child is exactly what it's for, but it needs a registered charity (for example a Dutch
-*stichting* with ANBI status) and a Google for Nonprofits account. Worth it if you plan to keep
-advertising: the campaigns below work in an Ad Grants account as they are.
+*stichting* with ANBI status) and a Google for Nonprofits account. With paid Plus subscriptions
+this is less likely to be approved: Ad Grants is for non-commercial websites, so check its policy
+first.
 
 **Words to avoid:** "best", "#1", "award-winning" (needs proof), competitor names (ABCmouse,
 Khan Academy Kids, etc.) and trademarks such as "iPad" in ad text. None of the ads use them.
@@ -134,33 +144,33 @@ Every English ad uses these 10 headlines, plus 5 of its own (below):
 | --- | --- |
 | 1 | Free Learning Games for Kids |
 | 2 | Little Sparks: Kids Games |
-| 3 | 100% Free, No Ads, No Sign-Up |
-| 4 | 22 Creative Games, Ages 3-7 |
+| 3 | 14 Free Games, Ages 3-7 |
+| 4 | No Ads, No Tracking |
 | 5 | No Reading Needed |
 | 6 | Works Offline on Any Tablet |
 | 7 | Play Right in Your Browser |
 | 8 | Made for Little Fingers |
-| 9 | Free for Every Child |
-| 10 | No Tracking, No Accounts |
+| 9 | No Sign-Up to Play |
+| 10 | 10 More Games With Plus |
 
 Descriptions (all 4 in every English ad):
 
-1. 22 free creative and learning games for kids aged 3 to 7. No ads, no sign-up, no tracking.
+1. 14 free learning games for kids aged 3 to 7. No ads, no tracking, no sign-up to play.
 2. Drawing, music, stories, letters, counting and coding. Every word is spoken aloud.
 3. Works on any tablet or phone, even offline. Add it to your home screen in one tap.
-4. Made with love and free for every child, everywhere. Start playing in seconds.
+4. Start free. Little Sparks Plus adds 10 more games and extra levels in every game.
 
 ### English: ad groups
 
 | Ad group | Lands on | Its own headlines | Example keywords |
 | --- | --- | --- | --- |
-| Free kids games | home page | Free Kids Games, Really Free · Free Games for Ages 3 to 7 · No In-App Purchases · No Ads Interrupting Play · Free Toddler & Preschool Games | free games for kids, kids games no ads, games for 4 year olds |
+| Free kids games | home page | Free Kids Games, No Ads · Free Games for Ages 3 to 7 · No Ads Interrupting Play · Free Toddler & Preschool Games · Every Picture Book Free | free games for kids, kids games no ads, games for 4 year olds |
 | Preschool learning | home page | Preschool Learning Games · Kindergarten Games, Free · Learn Through Play · Letters, Numbers, Patterns · Creative Early Learning | educational games for preschoolers, kindergarten learning games |
-| Drawing and creativity | Magic Doodles | Free Drawing Games for Kids · Doodles That Come Alive · Paint a Picture, Hear a Song · Mirror Painting & Puzzles · Draw It, Watch It Move | drawing games for kids, art games for kids, music games for kids |
-| Letters and ABC | Letter Trace | Free Letter Tracing Game · Trace All 26 Letters · Big and Small Letters · ABC Tracing for Little Ones · Learn Letters With a Finger | letter tracing for kids, abc tracing game, alphabet games for kids |
-| Counting and numbers | Counting Garden | Free Counting Games for Kids · Count From 1 to 10 in a Garden · Plant, Harvest and Count · Patterns, Shapes & Numbers · Early Math Made Playful | counting games for kids, learn to count game, preschool math games |
-| Coding for kids | Beep Boop Robot | Free Coding Game for Kids · First Steps in Coding · Program a Robot With Arrows · Build and Code Your Robot · Learn Sequencing and Debugging | coding games for kids, coding for preschoolers, robot coding game for kids |
-| Feelings and kindness | Feelings Friends | Feelings Games for Kids · Name Feelings, Help Friends · Kindness and Empathy Stories · Social-Emotional Play, Free · Build Feeling Faces | emotions games for kids, social emotional learning games |
+| Drawing and creativity | Mirror Painter | Free Drawing Game for Kids · Paint Mirror Pictures · Draw Butterflies and Hearts · Paint With One Finger · Living Doodles With Plus | drawing games for kids, art games for kids, music games for kids |
+| Letters and ABC | Letter Trace | Free Letter Tracing Game · Trace All 26 Capital Letters · Small Letters With Plus · ABC Tracing for Little Ones · Learn Letters With a Finger | letter tracing for kids, abc tracing game, alphabet games for kids |
+| Counting and numbers | Counting Garden | Free Counting Game for Kids · Count From 1 to 10 in a Garden · Plant, Harvest and Count · Patterns, Shapes & Numbers · Early Math Made Playful | counting games for kids, learn to count game, preschool math games |
+| Coding for kids | Beep Boop Robot | Coding Game, 12 Levels Free · First Steps in Coding · Program a Robot With Arrows · Build and Code Your Robot · Learn Sequencing and Debugging | coding games for kids, coding for preschoolers, robot coding game for kids |
+| Feelings and kindness | Feelings Friends | Feelings Games for Kids · Name Feelings, Help Friends · Kindness and Empathy Stories · Social-Emotional Play · Build Feeling Faces | emotions games for kids, social emotional learning games |
 | Offline and tablet | home page | Kids Games That Work Offline · Free Tablet Games for Kids · Plays Without Internet · Add to Home Screen in 1 Tap · No App Store, No Download | kids games offline, tablet games for toddlers |
 
 Display URL: `kids.studioaices.com/<path>` with paths like `free-games`, `drawing`, `letters`,
@@ -168,18 +178,18 @@ Display URL: `kids.studioaices.com/<path>` with paths like `free-games`, `drawin
 
 ### Dutch (one ad group, lands on the home page)
 
-Headlines: Gratis Leerzame Spelletjes · Little Sparks: Kinderspellen · Geen Reclame, Geen Account ·
-22 Spellen voor 3 tot 7 Jaar · Lezen Is Niet Nodig · Alles Wordt Voorgelezen · Werkt Ook Zonder
+Headlines: Gratis Leerzame Spelletjes · Little Sparks: Kinderspellen · Geen Reclame, Geen Tracking ·
+14 Gratis Spellen, 3-7 Jaar · Lezen Is Niet Nodig · Alles Wordt Voorgelezen · Werkt Ook Zonder
 Internet · Speel Direct in de Browser · Tekenen, Muziek en Verhalen · Letters, Tellen en Patronen ·
-Gratis voor Ieder Kind · Veilig en Zonder Reclame · Voor Peuters en Kleuters · Op Elke Tablet of
+Meer Spellen met Plus · Veilig en Zonder Reclame · Voor Peuters en Kleuters · Op Elke Tablet of
 Telefoon · Geen Download Nodig
 
 Descriptions:
 
-1. 22 gratis creatieve en leerzame spelletjes voor kinderen van 3 tot 7. Geen reclame.
+1. 14 gratis creatieve en leerzame spelletjes voor kinderen van 3 tot 7. Geen reclame.
 2. Tekenen, muziek, verhalen, letters, tellen en programmeren. Alles wordt uitgesproken.
 3. Werkt op elke tablet of telefoon, ook offline. Met één tik op je beginscherm.
-4. Met liefde gemaakt en gratis voor ieder kind, overal. Begin meteen met spelen.
+4. Begin gratis. Met Little Sparks Plus krijg je 10 extra spellen en meer niveaus.
 
 Keywords: gratis spelletjes voor kinderen, kinderspelletjes gratis, educatieve spelletjes
 kinderen, leerzame spelletjes peuters, spelletjes voor kleuters, spelletjes zonder reclame,
@@ -187,32 +197,32 @@ tekenspelletjes kinderen, letters leren spelletje, tellen leren spelletje, progr
 
 ### Persian (optional, one ad group, lands on the home page)
 
-Headlines: بازی‌های آموزشی رایگان کودک · کاملاً رایگان، بدون تبلیغ · بدون ثبت‌نام و بدون ردیابی ·
+Headlines: بازی‌های آموزشی رایگان کودک · ۱۴ بازی رایگان، بدون تبلیغ · بازی بدون ثبت‌نام و ردیابی ·
 برای کودکان ۳ تا ۷ ساله · با صدای فارسی · بدون نیاز به خواندن · نقاشی، موسیقی و قصه ·
 حروف، شمارش و الگوها · بدون اینترنت هم کار می‌کند · روی هر تبلت و گوشی · Little Sparks ·
-۲۲ بازی خلاقانه برای کودک · یادگیری با بازی · رایگان برای همه بچه‌ها · بدون دانلود، در مرورگر
+۱۰ بازی بیشتر با Plus · یادگیری با بازی · رایگان شروع کنید · بدون دانلود، در مرورگر
 
 Descriptions:
 
-1. ۲۲ بازی خلاقانه و آموزشی رایگان برای کودکان ۳ تا ۷ سال. بدون تبلیغ و بدون ثبت‌نام.
+1. ۱۴ بازی خلاقانه و آموزشی رایگان برای کودکان ۳ تا ۷ سال. بدون تبلیغ و بدون ثبت‌نام.
 2. همه‌چیز با صدای فارسی گفته می‌شود و کودک نیازی به خواندن ندارد.
 3. روی هر تبلت و گوشی، حتی بدون اینترنت. با یک لمس به صفحهٔ اصلی اضافه کنید.
-4. با عشق ساخته شده و برای همهٔ کودکان، همه‌جا، رایگان است.
+4. رایگان شروع کنید. Little Sparks Plus ده بازی دیگر و مرحله‌های بیشتر دارد.
 
 Keywords: بازی کودکانه رایگان، بازی آموزشی کودک، بازی آموزشی پیش دبستانی، بازی برای کودک ۴ ساله،
 نقاشی کودک آنلاین، آموزش حروف به کودک، بازی فارسی برای کودک…
 
 ### Extra lines under the ads (assets)
 
-**Sitelinks (English):** Magic Doodles · Letter Trace · Beep Boop Robot · Music Painter · Counting
-Garden · Story Theater, each with two short description lines and a link to that game.
-**Sitelinks (Dutch):** the same games with Dutch descriptions.
+**Sitelinks (English):** Mirror Painter · Letter Trace · Beep Boop Robot · Story Books · Counting
+Garden · Feelings Friends (all free games), each with two short description lines and a link to that game.
+**Sitelinks (Dutch):** Mirror Painter · Letter Trace · Beep Boop Robot · Counting Garden, with Dutch descriptions.
 
-**Callouts (English):** 100% Free · No Ads · No Sign-Up · No Tracking · Works Offline · No Reading
-Needed · Ages 3 to 7 · English, Dutch, Persian · Any Tablet or Phone · No In-App Purchases
-**Callouts (Dutch):** 100% Gratis · Geen Reclame · Geen Account Nodig · Werkt Offline · Lezen Niet
+**Callouts (English):** 14 Free Games · No Ads · No Sign-Up to Play · No Tracking · Works Offline · No Reading
+Needed · Ages 3 to 7 · English, Dutch, Persian · Any Tablet or Phone · Free Picture Books
+**Callouts (Dutch):** 14 Gratis Spellen · Geen Reclame · Spelen Zonder Account · Werkt Offline · Lezen Niet
 Nodig · 3 tot 7 Jaar · In het Nederlands
-**Callouts (Persian):** کاملاً رایگان · بدون تبلیغ · بدون ثبت‌نام · با صدای فارسی · کار بدون اینترنت
+**Callouts (Persian):** ۱۴ بازی رایگان · بدون تبلیغ · بازی بدون ثبت‌نام · با صدای فارسی · کار بدون اینترنت
 
 **Structured snippets, header "Types":** Drawing, Music, Stories, Letters, Counting, Coding,
 Puzzles, Feelings (Dutch: Tekenen, Muziek, Verhalen, Letters, Tellen, Programmeren, Puzzels).
