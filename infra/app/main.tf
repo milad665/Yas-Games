@@ -30,7 +30,8 @@ data "azurerm_user_assigned_identity" "app" {
 }
 
 locals {
-  tags = merge(data.azurerm_resource_group.env.tags, { environment = var.environment })
+  # the resource group comes from infra/bootstrap; what this config creates is managed by infra/app
+  tags = merge(data.azurerm_resource_group.env.tags, { environment = var.environment, managed_by = "terraform-app" })
   # before the pipeline has pushed anything, start with Microsoft's hello-world image (it also listens on 80)
   image         = var.image != "" ? var.image : "mcr.microsoft.com/k8se/quickstart:latest"
   from_registry = var.image != ""

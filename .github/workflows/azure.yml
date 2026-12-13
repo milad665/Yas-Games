@@ -224,12 +224,14 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           ENV_NAME: ${{ matrix.environment }}
           SUMMARY: ${{ steps.plan.outputs.summary }}
+          # GITHUB_SHA is GitHub's test merge commit on a pull request; show the branch's own commit
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           MARKER="<!-- azure-plan-$ENV_NAME -->"
           {
             echo "$MARKER"
             echo "### Terraform plan: $ENV_NAME"
-            echo "**$SUMMARY** (commit ${GITHUB_SHA:0:7})"
+            echo "**$SUMMARY** (commit ${HEAD_SHA:0:7})"
             echo
             echo "<details><summary>Full plan</summary>"
             echo
