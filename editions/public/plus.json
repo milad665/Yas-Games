@@ -1,0 +1,32 @@
+{
+  "_about": "Little Sparks Plus: which games are paid, and how much of each free game is free. Read by the build and the server.",
+  "freeLevels": 5,
+  "plusGames": [
+    "creature-lab",
+    "dress-up",
+    "magic-doodles",
+    "music-painter",
+    "cake-shop",
+    "robot-factory",
+    "story-theater",
+    "space-discovery",
+    "wheres-teddy",
+    "doodle-puzzles"
+  ],
+  "freeGames": {
+    "beep-boop-robot": { "level": "a level in LEVELS", "total": 64, "free": "the first world (the 12 levels with w: 0)" },
+    "letter-trace": { "level": "a letter", "free": "all capital letters (BIG)", "plus": "small letters (SMALL) and the picture words" },
+    "counting-garden": { "level": "the biggest number (maxNumber)", "free": "everything: counting up to 10" },
+    "mirror-painter": { "level": "a stencil in STENCILS", "total": 4, "free": "everything: it has no levels" },
+    "maze-mouse": { "level": "a level in LEVELS", "total": 9 },
+    "pattern-train": { "level": "a level in LEVELS", "total": 8 },
+    "shadow-match": { "level": "a level in LEVELS", "total": 7 },
+    "feelings-friends": { "level": "a story in STORIES", "total": 12 },
+    "little-vet": { "level": "a case in CASES", "total": 10 },
+    "animal-safari": { "level": "an animal in ANIMALS", "total": 32 },
+    "sink-or-float": { "level": "an item in ITEMS", "total": 18 },
+    "rhythm-copy": { "level": "song length", "free": "songs of 2 to 6 notes" },
+    "memory-match": { "level": "a picture theme in THEMES", "total": 6 },
+    "story-books": { "level": "a book", "total": 11, "free": "every book" }
+  }
+}

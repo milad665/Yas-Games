@@ -1,0 +1,94 @@
+name: Azure deploy
+
+# Called by azure.yml once per environment: apply Terraform with the given image, then check the
+# site that answers. Runs in the GitHub environment azure-<environment>, so production waits for
+# your approval and uses the identity that can only change the production resource group.
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: staging or production
+        type: string
+        required: true
+      image:
+        description: Full image reference to deploy
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    environment:
+      name: azure-${{ inputs.environment }}
+      url: ${{ steps.apply.outputs.url }}
+    # never two applies on one environment at once; a waiting one never cancels a running one
+    concurrency:
+      group: azure-deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      ARM_USE_OIDC: 'true'
+      ARM_CLIENT_ID: ${{ vars.AZURE_DEPLOY_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TF_IN_AUTOMATION: 'true'
+      TF_INPUT: 'false'
+    defaults:
+      run:
+        working-directory: infra/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.15.7
+          terraform_wrapper: false
+
+      - name: Init
+        run: >-
+          terraform init
+          -backend-config="resource_group_name=${{ vars.TFSTATE_RESOURCE_GROUP }}"
+          -backend-config="storage_account_name=${{ vars.TFSTATE_STORAGE_ACCOUNT }}"
+          -backend-config="container_name=${{ vars.TFSTATE_CONTAINER }}"
+          -backend-config="key=${{ inputs.environment }}.tfstate"
+
+      - name: Plan
+        env:
+          IMAGE: ${{ inputs.image }}
+        run: |
+          terraform plan -no-color -out=tfplan \
+            -var-file="env/${{ inputs.environment }}.tfvars" \
+            -var="acr_login_server=${{ vars.ACR_LOGIN_SERVER }}" \
+            -var="image=$IMAGE" | tee plan.log
+          {
+            echo "### ${{ inputs.environment }}: $(grep -m1 -E '^(Plan:|No changes)' plan.log || echo 'plan')"
+            echo "<details><summary>Full plan</summary>"; echo; echo '```'
+            sed -n '/Terraform will perform\|No changes/,$p' plan.log | head -c 60000
+            echo '```'; echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # apply exactly the plan above
+      - name: Apply
+        id: apply
+        run: |
+          terraform apply -no-color tfplan
+          echo "url=$(terraform output -raw url)" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        working-directory: .
+        env:
+          URL: ${{ steps.apply.outputs.url }}
+        run: |
+          # a sleeping staging app takes a few seconds to wake up, a new revision a little longer
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 20 "$URL/healthz" >/dev/null; then break; fi
+            [ "$i" = 30 ] && { echo "::error::$URL/healthz never answered"; exit 1; }
+            sleep 5
+          done
+          curl -fsS "$URL/" -o home.html
+          curl -fsS "$URL/sitemap.xml" -o /dev/null
+          if grep -qiE "(^|[^[:alpha:]])yas" home.html; then echo "::error::The public site mentions Yas"; exit 1; fi
+          echo "${{ inputs.environment }} is up at $URL" >> "$GITHUB_STEP_SUMMARY"

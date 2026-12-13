@@ -1,0 +1,295 @@
+name: Azure
+
+# The public edition on Azure Container Apps (infrastructure in infra/, see infra/README.md).
+# Runs next to deploy.yml, which keeps deploying the homelabs and Firebase.
+#
+#   Pull request -> check Terraform, build and smoke-test the image, post the Terraform plan
+#                   for staging and production on the pull request
+#   Push to main -> build the image once, push it, deploy it to staging, test it there, then the
+#                   same image to production after you approve it in GitHub
+#   Run by hand  -> the same, or with image_tag: redeploy an image that was built before (rollback)
+on:
+  pull_request:
+    paths:
+      - 'infra/**'
+      - 'site/**'
+      - 'editions/**'
+      - 'tools/build.mjs'
+      - 'Dockerfile'
+      - 'nginx.conf'
+      - '.github/workflows/azure*.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'infra/**'
+      - 'site/**'
+      - 'editions/**'
+      - 'tools/build.mjs'
+      - 'Dockerfile'
+      - 'nginx.conf'
+      - '.github/workflows/azure*.yml'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Tag of an image already in the registry (e.g. sha-<commit>). Leave empty to build.'
+        required: false
+        default: ''
+
+# one run per branch; a newer pull request push cancels the older one, deploys never cancel
+concurrency:
+  group: azure-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+env:
+  IMAGE_NAME: little-sparks
+  TF_VERSION: 1.15.7
+
+jobs:
+  terraform-checks:
+    name: Terraform format and validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - name: Format
+        run: terraform fmt -check -recursive -diff infra
+      - name: Validate
+        run: |
+          for dir in infra/bootstrap infra/app; do
+            terraform -chdir="$dir" init -backend=false -input=false >/dev/null
+            terraform -chdir="$dir" validate
+          done
+
+  build:
+    name: Build and test the image
+    if: ${{ !inputs.image_tag }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # to push to the registry (main only)
+    outputs:
+      image: ${{ steps.ref.outputs.image }}
+    env:
+      PUSH: ${{ github.event_name != 'pull_request' && vars.ACR_LOGIN_SERVER != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: ref
+        name: Image name
+        env:
+          REGISTRY: ${{ vars.ACR_LOGIN_SERVER || 'local' }}
+        run: echo "image=$REGISTRY/$IMAGE_NAME:sha-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: ${{ steps.ref.outputs.image }}
+          build-args: |
+            EDITION=public
+            SITE_URL=${{ vars.PUBLIC_SITE_URL }}
+            DONATE_URL=${{ vars.STRIPE_DONATE_URL }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=public
+          cache-to: type=gha,mode=max,scope=public
+
+      - name: Smoke test
+        env:
+          IMAGE: ${{ steps.ref.outputs.image }}
+        run: |
+          docker run -d --name site -p 8080:80 "$IMAGE"
+          trap 'docker rm -f site >/dev/null' EXIT
+          for _ in $(seq 1 15); do curl -fsS http://localhost:8080/healthz >/dev/null && break; sleep 1; done
+          curl -fsS http://localhost:8080/ -o home.html
+          curl -fsS http://localhost:8080/sitemap.xml -o /dev/null
+          curl -fsS http://localhost:8080/games/letter-trace/ -o /dev/null
+          if grep -qiE "(^|[^[:alpha:]])yas" home.html; then echo "::error::The public image mentions Yas"; exit 1; fi
+          echo "The image serves the public site"
+
+      - name: Log in to Azure
+        if: env.PUSH == 'true'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_BUILD_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Push
+        if: env.PUSH == 'true'
+        env:
+          IMAGE: ${{ steps.ref.outputs.image }}
+        run: |
+          az acr login --name "${{ vars.ACR_NAME }}"
+          docker push "$IMAGE"
+          echo "Pushed \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
+
+  plan:
+    name: Plan (${{ matrix.environment }})
+    # needs Azure set up (infra/README.md), and pull requests from forks get no Azure token
+    if: >-
+      github.event_name == 'pull_request' && vars.AZURE_PLAN_CLIENT_ID != '' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    needs: terraform-checks
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [staging, production]
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    env:
+      ARM_USE_OIDC: 'true'
+      ARM_CLIENT_ID: ${{ vars.AZURE_PLAN_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TF_IN_AUTOMATION: 'true'
+      TF_INPUT: 'false'
+    defaults:
+      run:
+        working-directory: infra/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Log in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_PLAN_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Before the first deploy there is no state yet, and creating it is not the plan identity's
+      # job (it can only read). Then plan against an empty local state: everything will be created.
+      - name: Init
+        env:
+          KEY: ${{ matrix.environment }}.tfstate
+        run: |
+          EXISTS=$(az storage blob exists --auth-mode login \
+            --account-name "${{ vars.TFSTATE_STORAGE_ACCOUNT }}" \
+            --container-name "${{ vars.TFSTATE_CONTAINER }}" --name "$KEY" --query exists -o tsv)
+          if [ "$EXISTS" = true ]; then
+            terraform init \
+              -backend-config="resource_group_name=${{ vars.TFSTATE_RESOURCE_GROUP }}" \
+              -backend-config="storage_account_name=${{ vars.TFSTATE_STORAGE_ACCOUNT }}" \
+              -backend-config="container_name=${{ vars.TFSTATE_CONTAINER }}" \
+              -backend-config="key=$KEY"
+          else
+            echo "::notice::${{ matrix.environment }} has not been deployed yet: planning from scratch"
+            printf 'terraform {\n  backend "local" {}\n}\n' > backend_override.tf
+            terraform init
+          fi
+
+      # compare against what is running now, so the plan shows only infrastructure changes
+      # (the image changes on every deploy anyway). The plan identity can only read: no lock.
+      - name: Plan
+        id: plan
+        run: |
+          CURRENT=$(terraform output -raw image 2>/dev/null || true)
+          set +e
+          terraform plan -lock=false -no-color -detailed-exitcode \
+            -var-file="env/${{ matrix.environment }}.tfvars" \
+            -var="acr_login_server=${{ vars.ACR_LOGIN_SERVER }}" \
+            -var="image=$CURRENT" -out=tfplan > plan.log 2>&1
+          code=$?
+          set -e
+          cat plan.log
+          case $code in
+            0) echo "summary=No changes" >> "$GITHUB_OUTPUT" ;;
+            2) echo "summary=$(grep -m1 -E '^Plan:' plan.log || echo 'Changes')" >> "$GITHUB_OUTPUT" ;;
+            *) echo "summary=Plan failed" >> "$GITHUB_OUTPUT"; exit 1 ;;
+          esac
+
+      - name: Post the plan on the pull request
+        if: ${{ !cancelled() && steps.plan.outputs.summary != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          ENV_NAME: ${{ matrix.environment }}
+          SUMMARY: ${{ steps.plan.outputs.summary }}
+          # GITHUB_SHA is GitHub's test merge commit on a pull request; show the branch's own commit
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          MARKER="<!-- azure-plan-$ENV_NAME -->"
+          {
+            echo "$MARKER"
+            echo "### Terraform plan: $ENV_NAME"
+            echo "**$SUMMARY** (commit ${HEAD_SHA:0:7})"
+            echo
+            echo "<details><summary>Full plan</summary>"
+            echo
+            echo '```'
+            # a comment holds at most 65,536 characters
+            sed -n '/Terraform will perform\|No changes\|Error/,$p' plan.log | head -c 60000
+            echo '```'
+            echo "</details>"
+          } > comment.md
+          cat comment.md >> "$GITHUB_STEP_SUMMARY"
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$MARKER\")) | .id" | head -1)
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -F body=@comment.md >/dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@comment.md >/dev/null
+          fi
+
+  image:
+    name: Pick the image
+    # after a build, or straight away for a redeploy of an older image
+    needs: build
+    if: >-
+      !cancelled() && !failure() && github.event_name != 'pull_request' &&
+      vars.ACR_LOGIN_SERVER != ''
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.pick.outputs.image }}
+    steps:
+      - id: pick
+        env:
+          BUILT: ${{ needs.build.outputs.image }}
+          TAG: ${{ inputs.image_tag }}
+          REGISTRY: ${{ vars.ACR_LOGIN_SERVER }}
+        run: |
+          if [ -n "$TAG" ]; then IMAGE="$REGISTRY/$IMAGE_NAME:$TAG"; else IMAGE="$BUILT"; fi
+          [ -n "$IMAGE" ] || { echo "::error::No image to deploy"; exit 1; }
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "Deploying \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
+
+  staging:
+    name: Staging
+    needs: [image, terraform-checks]
+    uses: ./.github/workflows/azure-deploy.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      environment: staging
+      image: ${{ needs.image.outputs.image }}
+
+  production:
+    name: Production
+    needs: [image, staging]
+    uses: ./.github/workflows/azure-deploy.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      environment: production
+      image: ${{ needs.image.outputs.image }}
