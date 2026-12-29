@@ -4,6 +4,7 @@
 #   - one resource group per environment, with the identity its container app uses to pull images
 #   - four GitHub identities (OIDC, no secrets), each allowed to do only its own job:
 #       plan       pull requests: read the environments and their state, change nothing
+#                  (plus listing container app secrets, which a plan needs; see plan_app_secrets)
 #       build      pushes to main: push images to the registry
 #       staging    the "azure-staging" GitHub environment: change the staging resource group
 #       production the "azure-production" GitHub environment: change the production resource group
@@ -153,6 +154,28 @@ resource "azurerm_role_assignment" "plan_read_env" {
   scope                = azurerm_resource_group.env[each.key].id
   role_definition_name = "Reader"
   principal_id         = azuread_service_principal.github["plan"].object_id
+}
+
+# Reader is not quite enough: to refresh a container app, Terraform also asks Azure for the app's
+# secrets, and Reader may not. The apps have no secrets (they pull images with their identity),
+# so this lets the plan read nothing new; without it every plan fails with a 403 once the app exists.
+resource "azurerm_role_definition" "plan_app_secrets" {
+  name        = "${var.name}-plan-list-container-app-secrets"
+  scope       = "/subscriptions/${var.subscription_id}"
+  description = "Lets the Terraform plan identity refresh container apps (list their secrets)."
+
+  permissions {
+    actions = ["Microsoft.App/containerApps/listSecrets/action"]
+  }
+
+  assignable_scopes = ["/subscriptions/${var.subscription_id}"]
+}
+
+resource "azurerm_role_assignment" "plan_app_secrets" {
+  for_each           = toset(var.environments)
+  scope              = azurerm_resource_group.env[each.key].id
+  role_definition_id = azurerm_role_definition.plan_app_secrets.role_definition_resource_id
+  principal_id       = azuread_service_principal.github["plan"].object_id
 }
 
 resource "azurerm_role_assignment" "plan_read_state" {

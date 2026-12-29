@@ -29,7 +29,7 @@ push to main ──► build once ─► push sha-<commit> to the registry
 
   | Identity | Used by | May |
   | --- | --- | --- |
-  | `github-littlesparks-plan` | pull requests | read both environments and their state |
+  | `github-littlesparks-plan` | pull requests | read both environments and their state (and list the container apps' secrets, which Terraform needs to plan; the apps have none) |
   | `github-littlesparks-build` | pushes to main | push images to the registry |
   | `github-littlesparks-staging` | GitHub environment `azure-staging` | change the staging resource group |
   | `github-littlesparks-production` | GitHub environment `azure-production` | change the production resource group |
