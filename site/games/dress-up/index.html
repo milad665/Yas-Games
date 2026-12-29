@@ -26,6 +26,9 @@
   #doll { position: absolute; inset: 4% 8% 0; pointer-events: none; }
   #doll svg * { pointer-events: visiblePainted; }
   #doll svg, .opt svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  /* make-up time: a close-up of her face */
+  #doll { transition: transform .4s cubic-bezier(.3,1.3,.5,1); transform-origin: 50% -4%; }
+  #doll.closeup { transform: scale(2); }
   #doll.cheer svg { animation: kit-bob .5s ease-in-out 3; }
   .du-flag { transform-box: fill-box; transform-origin: 50% 0; animation: du-flag 2.6s ease-in-out infinite; }
   @keyframes du-flag { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
@@ -43,6 +46,8 @@
   .opt.sel { border-color: #c026d3; }
   .opt.swatch { width: 70px; height: 70px; border-radius: 50%; border: 5px solid #fff; }
   .opt.swatch.sel { border-color: #33415c; }
+  .opt.swatch.none { background: #fff; font-size: 30px; }
+  .opt.face { width: 92px; height: 92px; }
   .opt.bgopt { width: 92px; height: 92px; padding: 0; position: relative; }
   .opt.bgopt .thumb { position: absolute; inset: 0; pointer-events: none; }
   .opt.bgopt .icon { position: relative; font-size: 40px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); pointer-events: none; }
@@ -99,7 +104,13 @@
     back: ['none', 'cape', 'wings', 'jetpack'],
     hand: ['none', '🪄', '🧯', '🔭', '🔱', '🩺', '🌂', '🍭'],
     bg: ['studio', 'castle', 'space', 'ocean', 'fire', 'ship', 'city'],
+    // make-up: lipstick, eyeshadow and blush are colours ('none' wipes it off), face paint is a little picture
+    lips: ['none', '#ef4444', '#ec4899', '#f472b6', '#fb923c', '#a855f7', '#7f1d1d', '#38bdf8'],
+    eyes: ['none', '#a78bfa', '#f472b6', '#38bdf8', '#34d399', '#facc15', '#fb923c', '#94a3b8'],
+    blush: ['none', '#fda4af', '#fb7185', '#fdba74', '#f0abfc', '#f87171'],
+    paint: ['none', 'hearts', 'stars', 'freckles', 'cat', 'butterfly', 'rainbow', 'gems'],
   };
+  const MAKEUP = ['lips', 'eyes', 'blush', 'paint'];
   // ---------- scenery (cartoon backdrops and props; see /shared/scenery.js) ----------
   const P = (art, x, y, h, o = {}) => ({ art, x, y, h, ...o });
   const BGS = {
@@ -267,22 +278,42 @@
     mermaid: { outfit: 'mermaid', head: 'starfish', hand: '🔱' },
     doctor: { outfit: 'doctor', head: 'headlamp', hand: '🩺' },
   };
-  const TABS = [['outfit', '👗'], ['head', '👑'], ['hair', '💇'], ['hairColor', '🖍️'], ['color', '🎨'], ['back', '🦸'], ['hand', '✋'], ['skin', '🙂'], ['bg', '🖼️']];
+  const TABS = [['outfit', '👗'], ['head', '👑'], ['hair', '💇'], ['hairColor', '🖍️'], ['color', '🎨'], ['back', '🦸'], ['hand', '✋'], ['skin', '🙂'], ['bg', '🖼️'], ['lips', '💄'], ['eyes', '👁️'], ['blush', '☺️'], ['paint', '🦋']];
 
   const save = Kit.store('dress-up');
   const saved = save.get({ look: null, cheered: [] });
   // photos live in Saved.photos; older versions kept them in this save
   if (saved.photos) Saved.photos.adopt('dress-up', saved.photos).then(ok => { if (ok) { delete saved.photos; save.set(saved); } });
-  let look = saved.look || { outfit: 'everyday', head: 'none', hair: 'long', back: 'none', hand: 'none', bg: 'studio', skin: SKINS[0], hairColor: HAIRS[0], color: COLORS[0] };
+  // (looks saved before there was make-up get the plain face they had)
+  let look = { outfit: 'everyday', head: 'none', hair: 'long', back: 'none', hand: 'none', bg: 'studio', skin: SKINS[0], hairColor: HAIRS[0], color: COLORS[0], lips: 'none', eyes: 'none', blush: '#fda4af', paint: 'none', ...saved.look };
   let tab = 'outfit';
 
   function shade(hex, amt) { const n = parseInt(hex.slice(1), 16), c = v => Math.max(0, Math.min(255, v + amt)); return '#' + [c(n >> 16), c((n >> 8) & 255), c(n & 255)].map(v => v.toString(16).padStart(2, '0')).join(''); }
 
-  // ---------- the paper doll (200 x 360) ----------
-  function dollSVG(l) {
+  // ---------- make-up (drawn on the face, under the eyes and mouth) ----------
+  const heart = (x, y, s, col) => `<path d="M${x} ${y + s * .9} C${x - s * 1.7} ${y - s * .3} ${x - s * .6} ${y - s * 1.4} ${x} ${y - s * .4} C${x + s * .6} ${y - s * 1.4} ${x + s * 1.7} ${y - s * .3} ${x} ${y + s * .9}Z" fill="${col}"/>`;
+  const star5 = (x, y, r, col) => `<polygon fill="${col}" stroke="#ca8a04" stroke-width=".8" stroke-linejoin="round" points="${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; return (x + Math.cos(a) * q).toFixed(1) + ',' + (y + Math.sin(a) * q).toFixed(1); }).join(' ')}"/>`;
+  const both = f => f(1) + f(-1); // once for each side of the face; x = 100 - 14 * side, and so on
+  function facePaint(kind, skd) {
+    switch (kind) {
+      case 'hearts': return heart(76, 81, 5.5, '#ef4444') + heart(124, 81, 5.5, '#ef4444') + heart(68, 72, 2.6, '#f472b6') + heart(132, 72, 2.6, '#f472b6');
+      case 'stars': return star5(126, 52, 7, '#fde047') + star5(134, 66, 3.6, '#fde047') + star5(72, 54, 4.5, '#fde047') + star5(122, 82, 3, '#fff');
+      case 'freckles': return [[80, 76], [85, 79], [75, 80], [90, 76], [115, 79], [120, 76], [125, 80], [110, 76]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="${skd}"/>`).join('');
+      case 'cat': return `<path d="M95 73 h10 l-5 6Z" fill="#f472b6" stroke="#be185d" stroke-width="1" stroke-linejoin="round"/><path d="M76 76 l-15 -4 M76 80 l-15 2 M124 76 l15 -4 M124 80 l15 2" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/>` +
+        `<circle cx="91" cy="79" r="1" fill="#1e293b"/><circle cx="87" cy="77" r="1" fill="#1e293b"/><circle cx="109" cy="79" r="1" fill="#1e293b"/><circle cx="113" cy="77" r="1" fill="#1e293b"/>`;
+      case 'butterfly': return both(k => `<ellipse cx="${100 - 21 * k}" cy="59" rx="15" ry="11" transform="rotate(${-22 * k} ${100 - 21 * k} 59)" fill="#c084fc" stroke="#7e22ce" stroke-width="1.2"/><ellipse cx="${100 - 19 * k}" cy="75" rx="10" ry="7.5" transform="rotate(${22 * k} ${100 - 19 * k} 75)" fill="#f472b6" stroke="#be185d" stroke-width="1.2"/>` +
+        `<circle cx="${100 - 27 * k}" cy="55" r="2.4" fill="#fde047"/><circle cx="${100 - 21 * k}" cy="76" r="1.8" fill="#fff"/>`) + `<ellipse cx="100" cy="66" rx="2.4" ry="9" fill="#7e22ce"/>`;
+      case 'rainbow': return ['#ef4444', '#facc15', '#22c55e', '#3b82f6'].map((col, i) => `<path d="M${114 + i * 2.6} 84 A${10 - i * 2.6} ${10 - i * 2.6} 0 0 1 ${134 - i * 2.6} 84" fill="none" stroke="${col}" stroke-width="2.6"/>`).join('') + `<circle cx="114" cy="85" r="3" fill="#fff"/><circle cx="134" cy="85" r="3" fill="#fff"/>` + star5(74, 80, 4, '#fde047');
+      case 'gems': return both(k => [[21, 75, '#38bdf8'], [14, 77, '#f472b6'], [7.5, 75, '#a78bfa']].map(([dx, y, col]) => `<circle cx="${100 - dx * k}" cy="${y}" r="2.3" fill="${col}" stroke="#fff" stroke-width=".8"/>`).join('')) + `<path d="M100 44 l3 5 -3 5 -3 -5Z" fill="#38bdf8" stroke="#fff" stroke-width=".8"/>`;
+    }
+    return '';
+  }
+
+  // ---------- the paper doll (200 x 360); face: just her head, for the make-up buttons ----------
+  function dollSVG(l, face) {
     const sk = l.skin, skd = shade(sk, -40), hc = l.hairColor, hcd = shade(hc, -30), c = l.color, cd = shade(c, -45);
     const tail = l.outfit === 'mermaid', gown = l.outfit === 'gown';
-    let s = '<svg viewBox="0 0 200 360" xmlns="http://www.w3.org/2000/svg">';
+    let s = `<svg viewBox="${face ? '46 12 108 108' : '0 0 200 360'}" xmlns="http://www.w3.org/2000/svg">`;
     // behind the body
     if (l.back === 'cape') s += `<path d="M64 108 L28 330 Q100 345 172 330 L136 108 Z" fill="${l.outfit === 'hero' ? '#ef4444' : c}" stroke="${shade(l.outfit === 'hero' ? '#ef4444' : c, -45)}" stroke-width="4" stroke-linejoin="round"/>`;
     if (l.back === 'wings') s += `<g opacity=".8"><ellipse cx="52" cy="140" rx="44" ry="26" transform="rotate(-35 52 140)" fill="#bae6fd" stroke="#38bdf8" stroke-width="3"/><ellipse cx="148" cy="140" rx="44" ry="26" transform="rotate(35 148 140)" fill="#fbcfe8" stroke="#f472b6" stroke-width="3"/><ellipse cx="60" cy="188" rx="30" ry="18" transform="rotate(30 60 188)" fill="#ddd6fe" stroke="#a78bfa" stroke-width="3"/><ellipse cx="140" cy="188" rx="30" ry="18" transform="rotate(-30 140 188)" fill="#fef08a" stroke="#facc15" stroke-width="3"/></g>`;
@@ -320,7 +351,15 @@
       if (l.hair === 'curly') for (const [x, y] of [[70, 40], [86, 30], [100, 27], [114, 30], [130, 40], [64, 56], [136, 56]]) s += `<circle cx="${x}" cy="${y}" r="13" fill="${hc}"/>`;
     }
     // face
-    s += `<circle cx="86" cy="66" r="5" fill="#1e293b"/><circle cx="114" cy="66" r="5" fill="#1e293b"/><circle cx="78" cy="80" r="6" fill="#fda4af" opacity=".7"/><circle cx="122" cy="80" r="6" fill="#fda4af" opacity=".7"/><path d="M88 82 Q100 94 112 82" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>`;
+    const has = v => v && v !== 'none';
+    if (has(l.blush)) s += `<circle cx="78" cy="80" r="${l.blush === '#fda4af' ? 6 : 7.5}" fill="${l.blush}" opacity=".7"/><circle cx="122" cy="80" r="${l.blush === '#fda4af' ? 6 : 7.5}" fill="${l.blush}" opacity=".7"/>`;
+    if (has(l.paint)) s += facePaint(l.paint, skd);
+    if (has(l.eyes)) s += both(k => `<path d="M${100 - 23.5 * k} 65 Q${100 - 24 * k} 52 ${100 - 14 * k} 52 Q${100 - 4.5 * k} 52 ${100 - 4.5 * k} 65Z" fill="${l.eyes}" opacity=".9"/><path d="M${100 - 21 * k} 60 l${-4 * k} -3 M${100 - 23 * k} 64 l${-4.5 * k} -1" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>`);
+    s += `<circle cx="86" cy="66" r="5" fill="#1e293b"/><circle cx="114" cy="66" r="5" fill="#1e293b"/>`;
+    if (has(l.eyes) || has(l.lips)) s += `<circle cx="87.6" cy="64.2" r="1.5" fill="#fff"/><circle cx="115.6" cy="64.2" r="1.5" fill="#fff"/>`;
+    s += has(l.lips)
+      ? `<path d="M87 83 Q94 78.5 100 82 Q106 78.5 113 83 Q100 97 87 83Z" fill="${l.lips}" stroke="${shade(l.lips, -60)}" stroke-width="1.4" stroke-linejoin="round"/><path d="M89 84 Q100 89 111 84" fill="none" stroke="${shade(l.lips, -60)}" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="96" cy="88" rx="3" ry="1.2" fill="#fff" opacity=".6"/>`
+      : `<path d="M88 82 Q100 94 112 82" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>`;
     // hats and helmets
     switch (l.head) {
       case 'crown': s += `<path d="M72 34 L76 8 L88 24 L100 4 L112 24 L124 8 L128 34 Z" fill="#facc15" stroke="#ca8a04" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="22" r="4" fill="#ef4444"/>`; break;
@@ -351,6 +390,7 @@
       hookTaps(Scenery.place(d, bg.props, r.width, r.height));
     }
     $('doll').innerHTML = dollSVG(look);
+    $('doll').classList.toggle('closeup', MAKEUP.includes(tab));
   }
   function paintRoom() {
     const key = innerWidth + 'x' + innerHeight;
@@ -369,7 +409,7 @@
     $('tabs').innerHTML = '';
     for (const [k, icon] of TABS) {
       const b = document.createElement('button'); b.className = 'btn tab' + (k === tab ? ' sel' : ''); b.textContent = icon; b.setAttribute('aria-label', k);
-      b.onclick = () => { tab = k; Kit.sfx.pop(); paintPanel(); };
+      b.onclick = () => { const was = MAKEUP.includes(tab); tab = k; Kit.sfx.pop(); paintPanel(); $('doll').classList.toggle('closeup', MAKEUP.includes(tab)); if (MAKEUP.includes(tab) && !was) Kit.say('du.makeup'); };
       $('tabs').appendChild(b);
     }
     const opts = $('opts'); opts.innerHTML = '';
@@ -377,7 +417,9 @@
     for (const o of list) {
       const b = document.createElement('button');
       const sel = look[tab] === o;
-      if (['skin', 'hairColor', 'color'].includes(tab)) { b.className = 'opt swatch' + (sel ? ' sel' : ''); b.style.background = o; }
+      if (['lips', 'eyes', 'blush'].includes(tab) && o === 'none') { b.className = 'opt swatch none' + (sel ? ' sel' : ''); b.textContent = '🚫'; }
+      else if (['skin', 'hairColor', 'color', 'lips', 'eyes', 'blush'].includes(tab)) { b.className = 'opt swatch' + (sel ? ' sel' : ''); b.style.background = o; }
+      else if (tab === 'paint') { b.className = 'opt face' + (sel ? ' sel' : ''); b.innerHTML = dollSVG({ ...look, paint: o }, true); }
       else if (tab === 'bg') { b.className = 'opt bgopt' + (sel ? ' sel' : ''); b.innerHTML = '<div class="thumb">' + Scenery.backdrop(BGS[o].back) + '</div><span class="icon">' + BGS[o].icon + '</span>'; }
       else if (tab === 'hand') { b.className = 'opt' + (sel ? ' sel' : ''); b.textContent = o === 'none' ? '🚫' : o; }
       else { b.className = 'opt' + (sel ? ' sel' : ''); b.innerHTML = o === 'none' ? '🚫' : dollSVG({ ...look, [tab]: o, bg: 'studio' }); }

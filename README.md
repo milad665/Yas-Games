@@ -28,12 +28,13 @@ search-engine friendly pages. See [docs/public-site.md](docs/public-site.md).
 | **Mirror Painter** | Paint once and a magic mirror copies it: butterfly, flower or snowflake symmetry, plus a gallery. |
 | **Doodle Puzzles** | Jigsaw puzzles from her own Magic Doodles and Mirror Painter pictures (4 to 12 pieces). |
 | **Cake Shop** | Stack layers, frost and decorate, count the candles, sing and blow them out. |
-| **Dress-Up Studio** | Dress up as a princess, astronaut, firefighter, mermaid and more; take photos. |
+| **Dress-Up Studio** | Dress up as a princess, astronaut, firefighter, mermaid and more; make-up (lipstick, eyeshadow, blush, face paint) on a close-up of her face; take photos. |
 | **Little Vet** | Help animal patients with the right tool; every tool named in English and Dutch. |
 | **Where's Teddy?** | Position words (on, under, next to, in, behind) by finding and placing Teddy. |
 | **Memory Match** | Flip cards to find pairs, from 6 up to 16 cards. |
 | **Sink or Float** | Guess, drop it in the tub, and see; twenty real-life objects. |
-| **Maze Mouse** | Drag the mouse through growing mazes to the cheese, with keys and doors later. |
+| **Maze Mouse** | Drag a friend through 24 growing mazes (mouse to cheese, rabbit to carrot, bee to flower, puppy to bone, monkey to banana, penguin to fish), with keys and locked gates later; 🗺️ shows every maze. |
+| **Paint by Numbers** | 24 pictures cut into numbered pieces, from 3 colours to 10: pick a colour and touch its pieces to flood them with paint; a wrong piece wobbles. The game cuts the pictures up itself (see `PICS` and `cutUp` in the game). |
 | **Rhythm Copy** | The animal band plays a tune; copy it as it grows longer. |
 
 ## Project layout
