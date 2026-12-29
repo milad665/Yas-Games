@@ -28,7 +28,8 @@ const MODEL = 'eleven_v4';
 // one voice per language (ids from the ElevenLabs voice library)
 const VOICES = {
   en: { name: 'Jessica', id: 'cgSgspJ2msm6clMCkdW9' },
-  nl: { name: 'Jessica', id: 'cgSgspJ2msm6clMCkdW9' },
+  // a native Dutch storyteller (Jessica spoke Dutch with an English accent); she reads the Dutch story books too
+  nl: { name: 'Ruth', id: 'yO6w2xlECAQRFP6pX7Hw' },
   // a native German children's-book narrator, standard German accent (Lilli's edition)
   de: { name: 'Lucy Fennek', id: 'E0OS48T5F0KU7O2NInWS' },
   // switched off until there's quota for it (then add 'es' to an edition's langs in shared/edition.js)
