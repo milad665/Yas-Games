@@ -184,7 +184,7 @@ self.GAMES = [
     name: 'Dress-Up Studio',
     group: 'pretend',
     path: 'games/dress-up/',
-    about: 'Dress up as a princess, astronaut, firefighter, mermaid and more, put on lipstick, eyeshadow, blush and face paint, and take photos.',
+    about: 'Style a girl from head to toe: eight hairstyles, make-up and face paint on a close-up of her face, dresses, tops and skirts in any colour and print, hats, glasses and wings, eight costumes from princess to astronaut, and a photo to keep.',
     art: '👗',
     extras: ['👑', '🚀', '🧜‍♀️', '🦸', '🧚'],
     colors: ['#fae8ff', '#fce7f3', '#e0f2fe'],

@@ -28,7 +28,7 @@ search-engine friendly pages. See [docs/public-site.md](docs/public-site.md).
 | **Mirror Painter** | Paint once and a magic mirror copies it: butterfly, flower or snowflake symmetry, plus a gallery. |
 | **Doodle Puzzles** | Jigsaw puzzles from her own Magic Doodles and Mirror Painter pictures (4 to 12 pieces). |
 | **Cake Shop** | Stack layers, frost and decorate, count the candles, sing and blow them out. |
-| **Dress-Up Studio** | Dress up as a princess, astronaut, firefighter, mermaid and more; make-up (lipstick, eyeshadow, blush, face paint) on a close-up of her face; take photos. |
+| **Dress-Up Studio** | A salon and wardrobe in five rooms: hair (eight styles, any colour, skin and eye colour), make-up (lipstick, eyeshadow, blush, face paint, dabbed on in a close-up), clothes (dresses, tops, bottoms and shoes in ten colours and six prints, plus eight whole costumes), extras (hats, glasses, necklaces, things to hold, wings) and a place to go; then a photo. |
 | **Little Vet** | Help animal patients with the right tool; every tool named in English and Dutch. |
 | **Where's Teddy?** | Position words (on, under, next to, in, behind) by finding and placing Teddy. |
 | **Memory Match** | Flip cards to find pairs, from 6 up to 16 cards. |
@@ -105,7 +105,7 @@ docs/public-site.md       ← the public edition: Firebase, Stripe donations, se
 Every spoken line lives in `site/shared/lines.js`. The language switch on the
 home page applies to all games. Each edition picks its languages with `langs` (and the first-visit
 language with `lang`) in its `edition.js` / `site.json`: Yas's has 🇬🇧 🇳🇱 🇮🇷, Lilli's 🇩🇪 🇬🇧 🇳🇱 🇮🇷.
-Spanish is translated but not recorded yet. Lines are pre-recorded with ElevenLabs (Jessica;
+Spanish is translated but not recorded yet. Lines are pre-recorded with ElevenLabs (Jessica; Ruth, a native Dutch storyteller, for Dutch;
 Lucy Fennek, a native German narrator, for German; Matilda for Persian) so they sound the same on
 every device and work offline:
 

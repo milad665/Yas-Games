@@ -8,7 +8,7 @@
 // downloaded after the voice clips, so every book works offline too.
 importScripts('/shared/games.js', '/shared/edition.js', '/books/books.js');
 
-const CACHE = 'yas-games-v16';
+const CACHE = 'yas-games-v17';
 // survives version bumps: remembers the chosen language so a new version can precache its clips
 const SETTINGS = 'yas-games-settings';
 const LANGS = (self.EDITION && EDITION.langs) || ['en', 'nl', 'fa'];
