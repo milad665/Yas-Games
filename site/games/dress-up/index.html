@@ -14,7 +14,7 @@
 <title>Dress-Up Studio</title>
 <style>
   body { background: linear-gradient(160deg, #fae8ff 0%, #fce7f3 50%, #e0f2fe 100%); }
-  #studio { align-items: center; justify-content: center; gap: 3vw; padding: 86px 16px 16px; flex-wrap: wrap; overflow-y: auto; touch-action: pan-y; }
+  #studio { align-items: center; justify-content: center; gap: 2vw; padding: 86px 16px 16px; flex-wrap: wrap; overflow-y: auto; touch-action: pan-y; }
   /* the dressing room all around (behind everything) */
   #room { position: fixed; inset: 0; z-index: 0; }
   #room > div { position: absolute; inset: 0; }
@@ -52,24 +52,38 @@
   .sc-prop.t-shine .sc-in { animation: du-shine .9s ease-out; }
   @keyframes du-shine { 0% { filter: brightness(1); } 30% { filter: brightness(1.6); } 100% { filter: brightness(1); } }
 
-  /* the wardrobe: five rooms across the top, their shelves under it, then the things to pick */
-  #panel { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; align-items: center; width: min(500px, calc(100vw - 24px)); background: rgba(255,255,255,.62); border-radius: 30px; padding: 12px; }
-  #secs { display: flex; gap: min(10px, 2vw); justify-content: center; }
-  .sec { width: min(70px, 16.5vw); height: min(70px, 16.5vw); font-size: min(36px, 8.6vw); }
-  .sec.sel { background: #f0abfc; box-shadow: 0 6px 0 rgba(40,50,90,.18), 0 0 0 4px #c026d3; }
-  #subs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 54px; }
-  .sub { width: 54px; height: 54px; font-size: 27px; box-shadow: 0 4px 0 rgba(40,50,90,.16); }
-  .sub.sel { background: #fef08a; box-shadow: 0 4px 0 rgba(40,50,90,.16), 0 0 0 4px #f59e0b; }
+  /* The toolbox. Rooms are the coloured tabs along the top; the open room's tab runs into its own coloured
+     box. Inside the box: a tray with that room's tools, then a white shelf with the things to pick.
+     What you can do with the whole girl (undo, wash, start over, surprise, photo) sits apart, underneath. */
+  .ic { width: 68%; height: 68%; display: block; pointer-events: none; }
+  #panel { --room: #f472b6; --tint: #fdf2f8; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: stretch; width: min(500px, calc(100vw - 20px)); }
+  /* beside her (a tablet on its side) the toolbox is as tall as she is, so nothing jumps when the room changes */
+  @media (orientation: landscape) {
+    #panel { height: min(78vh, 620px); }
+    #roomBody { flex: 1; min-height: 0; }
+    #shelf { flex: 1; min-height: 0; }
+    #panel #opts { flex: 1; height: auto; min-height: 0; }
+  }
+  #secs { display: flex; gap: 6px; align-items: flex-end; padding: 0 14px; height: 74px; flex: none; }
+  .sec { flex: 1; height: 58px; border: none; border-radius: 22px 22px 0 0; padding: 0; background: var(--c); cursor: pointer; display: grid; place-items: center; touch-action: manipulation;
+    opacity: .72; box-shadow: inset 0 -8px 10px -6px rgba(40,50,90,.28); transition: height .15s, opacity .15s; }
+  .sec .ic { width: auto; height: 74%; }
+  .sec.sel { height: 74px; opacity: 1; box-shadow: none; }
+  #roomBody { display: flex; flex-direction: column; gap: 10px; background: var(--tint); border: 6px solid var(--room); border-radius: 30px; padding: 12px; box-shadow: 0 8px 22px rgba(40,50,90,.18); }
+  #subs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; background: rgba(255,255,255,.7); border-radius: 30px; padding: 8px; box-shadow: inset 0 2px 5px rgba(40,50,90,.12); }
+  #subs:empty { display: none; }
+  .sub { width: min(54px, 12.5vw); height: min(54px, 12.5vw); box-shadow: 0 4px 0 rgba(40,50,90,.16); }
+  .sub.sel { background: var(--room); box-shadow: 0 4px 0 rgba(40,50,90,.16), 0 0 0 4px #fff, 0 0 0 7px var(--room); transform: scale(1.08); }
+  #shelf { background: #fff; border-radius: 22px; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
   #opts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-content: flex-start; width: 100%; height: min(30vh, 250px); overflow-y: auto; touch-action: pan-y; padding: 6px 2px; }
   @media (orientation: portrait) { #opts { height: auto; max-height: 240px; } }
-  .opt { width: 96px; height: 104px; flex: none; border-radius: 22px; border: 4px solid transparent; background: #fff; padding: 3px; touch-action: manipulation; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.1); font-size: 44px; display: grid; place-items: center; overflow: hidden; }
-  .opt.sel { border-color: #c026d3; background: #fdf4ff; }
+  .opt { width: 96px; height: 104px; flex: none; border-radius: 22px; border: 4px solid transparent; background: var(--tint); padding: 3px; touch-action: manipulation; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.1); font-size: 44px; display: grid; place-items: center; overflow: hidden; }
+  .opt.sel { border-color: var(--room); background: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.1), 0 0 0 3px var(--room); }
   .opt.swatch { width: 66px; height: 66px; border-radius: 50%; border: 5px solid #fff; }
   .opt.swatch.sel { border-color: #33415c; transform: scale(1.1); }
-  .opt.swatch.none { background: #fff; font-size: 28px; }
+  .opt.swatch.none { background: #fff; }
   .opt.bgopt { width: 96px; height: 96px; padding: 0; position: relative; }
   .opt.bgopt .thumb { position: absolute; inset: 0; pointer-events: none; }
-  .opt.bgopt .icon { position: relative; font-size: 40px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); pointer-events: none; }
   /* colours and patterns for the clothes on this shelf */
   .strip { display: flex; gap: 6px; width: 100%; overflow-x: auto; touch-action: pan-x; padding: 4px 4px 8px; justify-content: safe center; }
   .strip:empty { display: none; }
@@ -77,7 +91,10 @@
   .dot.sel { border-color: #33415c; transform: scale(1.12); }
   .dot svg { width: 100%; height: 100%; display: block; }
   .actions { display: flex; gap: 20px; }
-  .actions .btn.big { width: 92px; height: 92px; font-size: 46px; }
+  #bar { margin-top: 12px; align-self: center; align-items: center; gap: min(10px, 2vw); background: rgba(255,255,255,.72); border-radius: 999px; padding: 10px 16px; box-shadow: 0 6px 16px rgba(40,50,90,.14); }
+  #bar .btn { width: min(60px, 12.5vw); height: min(60px, 12.5vw); }
+  #bar i { width: 4px; height: 44px; border-radius: 2px; background: rgba(40,50,90,.18); margin: 0 4px; }
+  .corner .ic { width: 62%; height: 62%; }
   .flash { position: fixed; inset: 0; background: #fff; z-index: 50; pointer-events: none; animation: flash .5s ease-out forwards; }
   @keyframes flash { from { opacity: .9; } to { opacity: 0; } }
   #album { position: fixed; inset: 0; z-index: 30; display: none; flex-direction: column; align-items: center; padding: 90px 20px 20px; background: rgba(250, 232, 255, .97); overflow-y: auto; touch-action: pan-y; }
@@ -94,24 +111,32 @@
 
 <section id="studio" class="screen on">
   <div id="room"><div id="roomBack"></div><div id="roomDecor"></div></div>
-  <a class="btn corner left" href="../../" aria-label="Back to Yas's Games">🏠</a>
-  <button id="soundBtn" class="btn corner right" aria-label="Sound on or off">🔊</button>
+  <a class="btn corner left" href="../../" aria-label="Back to Yas's Games" data-ic="home"></a>
+  <button id="soundBtn" class="btn corner right" aria-label="Sound on or off"></button>
   <div id="scene"><div id="sceneBack"></div><div id="sceneDecor"></div><div id="doll"><div id="dollUnder"></div><canvas id="mk" width="540" height="540"></canvas><svg id="mkHint" viewBox="0 0 300 520" xmlns="http://www.w3.org/2000/svg"></svg><div id="dollOver"></div></div></div>
   <div id="panel">
     <div id="secs"></div>
-    <div id="subs"></div>
-    <div id="opts"></div>
-    <div id="colors" class="strip"></div>
-    <div id="patterns" class="strip"></div>
-    <div class="actions">
-      <button id="diceBtn" class="btn big sun" aria-label="Surprise outfit">🎲</button>
-      <button id="photoBtn" class="btn big go" aria-label="Take a photo">📸</button>
-      <button id="albumBtn" class="btn big" aria-label="Photo album">🖼️</button>
+    <div id="roomBody">
+      <div id="subs"></div>
+      <div id="shelf">
+        <div id="opts"></div>
+        <div id="colors" class="strip"></div>
+        <div id="patterns" class="strip"></div>
+      </div>
+    </div>
+    <div id="bar" class="actions">
+      <button id="undoBtn" class="btn" data-ic="undo" aria-label="Undo"></button>
+      <button id="cleanBtn" class="btn" data-ic="clean" aria-label="Wash all the make-up off"></button>
+      <button id="newBtn" class="btn" data-ic="again" aria-label="Start over"></button>
+      <i></i>
+      <button id="diceBtn" class="btn sun" data-ic="dice" aria-label="Surprise outfit"></button>
+      <button id="photoBtn" class="btn go" data-ic="camera" aria-label="Take a photo"></button>
+      <button id="albumBtn" class="btn" data-ic="album" aria-label="Photo album"></button>
     </div>
   </div>
 </section>
-<div id="album"><button id="albumBack" class="btn corner left" aria-label="Back">🏠</button><div id="photos"></div></div>
-<div id="big"><img alt=""><div class="actions"><button id="bigBack" class="btn big" aria-label="Back">👈</button><button id="bigSave" class="btn big go" aria-label="Save to this device">⬇️</button></div></div>
+<div id="album"><button id="albumBack" class="btn corner left" data-ic="backArrow" aria-label="Back"></button><div id="photos"></div></div>
+<div id="big"><img alt=""><div class="actions"><button id="bigBack" class="btn big" data-ic="backArrow" aria-label="Back"></button><button id="bigSave" class="btn big go" data-ic="download" aria-label="Save to this device"></button></div></div>
 
 <script src="/shared/lines.js"></script>
 <script src="/shared/edition.js"></script>
@@ -126,24 +151,24 @@
   // ---------- scenery (cartoon backdrops and props; see /shared/scenery.js) ----------
   const P = (art, x, y, h, o = {}) => ({ art, x, y, h, ...o });
   const BGS = {
-    studio: { icon: '✨', back: 'du-studio',
+    studio: { back: 'du-studio',
       props: [P('du-softbox', 8, 97, 40, { tap: 'flash' }), P('du-softbox', 92, 97, 40, { flip: true, tap: 'flash' }),
               P('sparkle', 24, 12, 6, { at: 'center', anim: 'twinkle' }), P('sparkle', 80, 16, 7, { at: 'center', anim: 'twinkle' }), P('sparkle', 66, 6, 5, { at: 'center', anim: 'twinkle' })] },
-    castle: { icon: '🏰', back: 'castle',
+    castle: { back: 'castle',
       props: [P('castle', 20, 62, 36, { tap: 'sparkle' }), P('rainbow', 80, 14, 24, { at: 'center' }), P('sparkle', 62, 7, 5, { at: 'center', anim: 'twinkle' }),
               P('blossom', 90, 100, 44, { tap: 'wiggle' }), P('flower', 8, 100, 16, { args: ['#ff8ad8'], tap: 'bloom' }), P('flower', 20, 100, 12, { args: ['#fff3a0'], tap: 'bloom' })] },
-    space: { icon: '🪐', back: 'space', stars: true,
+    space: { back: 'space', stars: true,
       props: [P('planet', 80, 12, 26, { at: 'center', anim: 'bob', tap: 'spin' }), P('moon', 16, 10, 18, { at: 'center', tap: 'boing' }),
               P('earth', 11, 58, 14, { at: 'center', tap: 'spin' }), P('rocket', 90, 99, 34, { tap: 'launch' })] },
-    ocean: { icon: '🐠', back: 'ocean', bubbles: true,
+    ocean: { back: 'ocean', bubbles: true,
       props: [P('fish', 0, 18, 10, { at: 'center', anim: 'across', dur: 14, photoX: 30 }), P('jellyfish', 86, 34, 16, { at: 'center', anim: 'bob', tap: 'boing' }),
               P('coral', 10, 100, 22), P('seaweed', 92, 100, 36, { tap: 'wiggle' }), P('starfish', 24, 100, 10, { tap: 'spin' }), P('shell', 78, 100, 8, { tap: 'boing' })] },
-    fire: { icon: '🚒', back: 'du-fire',
+    fire: { back: 'du-fire',
       props: [P('du-truck', 82, 100, 24, { tap: 'siren' }), P('du-hydrant', 10, 100, 18, { tap: 'splash' })] },
-    ship: { icon: '⛵', back: 'du-ship',
+    ship: { back: 'du-ship',
       props: [P('sun', 84, 11, 18, { at: 'center', tap: 'spin' }), P('cloud', 22, 12, 13, { at: 'center', anim: 'drift', tap: 'boing' }),
               P('du-boat', 24, 57, 12, { anim: 'patrol' }), P('du-wheel', 12, 76, 22, { at: 'center', tap: 'spin' }), P('parrot', 88, 48, 22, { at: 'center', tap: 'squawk' })] },
-    city: { icon: '🏙️', back: 'du-city',
+    city: { back: 'du-city',
       props: [P('du-streetlamp', 8, 100, 70, { tap: 'lamp' }), P('du-streetlamp', 92, 100, 62, { flip: true, tap: 'lamp' }),
               P('cloud', 72, 10, 12, { at: 'center', anim: 'drift', args: ['#fff4ea', '#ffd9c2'], tap: 'boing' })] },
   };
@@ -279,6 +304,61 @@
   }
   const hookTaps = els => els.forEach(el => el.dataset.tap && el.addEventListener('pointerdown', e => { e.stopPropagation(); tapDecor(el); }));
 
+  // ---------- icons: every button has a drawn picture (48 x 48), never an emoji ----------
+  const IO = 'stroke="#3a2d52" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
+  const tilt = s => `<g transform="rotate(40 24 24)">${s}</g>`;
+  const spark = (x, y, r, col = '#fde047') => `<path d="M${x} ${y - r} Q${x + r * .2} ${y - r * .2} ${x + r} ${y} Q${x + r * .2} ${y + r * .2} ${x} ${y + r} Q${x - r * .2} ${y + r * .2} ${x - r} ${y} Q${x - r * .2} ${y - r * .2} ${x} ${y - r}Z" fill="${col}" ${IO}/>`;
+  const ICONS = {
+    // the rooms
+    hair: `<rect x="20.5" y="27" width="7" height="18" rx="3.5" fill="#f472b6" ${IO}/><rect x="9" y="4" width="30" height="25" rx="11" fill="#fbcfe8" ${IO}/><g fill="#3a2d52"><circle cx="17" cy="12" r="1.5"/><circle cx="24" cy="12" r="1.5"/><circle cx="31" cy="12" r="1.5"/><circle cx="17" cy="19" r="1.5"/><circle cx="24" cy="19" r="1.5"/><circle cx="31" cy="19" r="1.5"/></g>`,
+    makeup: `<rect x="4" y="15" width="40" height="25" rx="7" fill="#fff" ${IO}/><circle cx="14" cy="27.5" r="5.5" fill="#f472b6" ${IO}/><circle cx="24" cy="27.5" r="5.5" fill="#a78bfa" ${IO}/><circle cx="34" cy="27.5" r="5.5" fill="#38bdf8" ${IO}/><path d="M10 15 Q24 2 38 15" fill="#fde68a" ${IO}/>`,
+    clothes: `<path d="M24 15 V11 Q24 6 28.5 6 Q33 6 32 10" fill="none" ${IO}/><path d="M24 15 L4 31 Q3 36 8 36 H40 Q45 36 44 31Z" fill="#2dd4bf" ${IO}/><path d="M14 36 V43 H34 V36" fill="#99f6e4" ${IO}/>`,
+    extras: `<path d="M6 37 L8 14 L17 25 L24 9 L31 25 L40 14 L42 37Z" fill="#facc15" ${IO}/><circle cx="24" cy="29" r="3.4" fill="#ef4444" ${IO}/><circle cx="8" cy="13" r="2.6" fill="#fde68a" ${IO}/><circle cx="24" cy="8" r="2.6" fill="#fde68a" ${IO}/><circle cx="40" cy="13" r="2.6" fill="#fde68a" ${IO}/>`,
+    place: `<rect x="4" y="8" width="40" height="32" rx="6" fill="#bae6fd" ${IO}/><path d="M5.5 35 L18 22 L26 30 L32 25 L42.5 35 Q42.5 38.5 39 38.5 H9 Q5.5 38.5 5.5 35Z" fill="#4ade80" ${IO}/><circle cx="33" cy="16.5" r="4.2" fill="#fde047" ${IO}/>`,
+    // hair room
+    style: `<path d="M18 29 L34 5 M30 29 L14 5" fill="none" stroke="#3a2d52" stroke-width="6.4" stroke-linecap="round"/><path d="M18 29 L34 5 M30 29 L14 5" fill="none" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/><circle cx="13" cy="36" r="6.5" fill="#fff" stroke="#3a2d52" stroke-width="6.2"/><circle cx="13" cy="36" r="6.5" fill="none" stroke="#f472b6" stroke-width="2.6"/><circle cx="35" cy="36" r="6.5" fill="#fff" stroke="#3a2d52" stroke-width="6.2"/><circle cx="35" cy="36" r="6.5" fill="none" stroke="#f472b6" stroke-width="2.6"/>`,
+    hairColor: [['#6b3e23', 11], ['#f472b6', 24], ['#38bdf8', 37]].map(([c, x]) => `<path d="M${x} 6 Q${x - 7} 16 ${x} 25 Q${x + 7} 34 ${x} 43" fill="none" stroke="#3a2d52" stroke-width="10" stroke-linecap="round"/><path d="M${x} 6 Q${x - 7} 16 ${x} 25 Q${x + 7} 34 ${x} 43" fill="none" stroke="${c}" stroke-width="5.6" stroke-linecap="round"/>`).join(''),
+    skin: `<path d="M24 6 A18 18 0 0 0 24 42Z" fill="#ffe3cf" ${IO}/><path d="M24 6 A18 18 0 0 1 24 42Z" fill="#b0703c" ${IO}/><circle cx="17" cy="22" r="2.2" fill="#3a2d52"/><circle cx="31" cy="22" r="2.2" fill="#3a2d52"/><path d="M17 30 Q24 36 31 30" fill="none" ${IO}/>`,
+    eye: `<path d="M3 24 Q24 5 45 24 Q24 43 3 24Z" fill="#fff" ${IO}/><circle cx="24" cy="24" r="9" fill="#3b82f6" ${IO}/><circle cx="24" cy="24" r="4" fill="#1b1424"/><circle cx="20.5" cy="20.5" r="2.2" fill="#fff"/>`,
+    // make-up room
+    lipstick: `<rect x="15" y="25" width="18" height="20" rx="3.5" fill="#475569" ${IO}/><rect x="17.5" y="17" width="13" height="9" fill="#facc15" ${IO}/><path d="M19.5 17 V9 Q24 2 28.5 8 V17Z" fill="#ef4444" ${IO}/>`,
+    gloss: `<path d="M4 24 Q13 11 24 18 Q35 11 44 24 Q24 43 4 24Z" fill="#fb7185" ${IO}/><path d="M9 24 Q24 30 39 24" fill="none" ${IO}/>` + spark(36, 12, 7, '#fff'),
+    shadow: `<path d="M4 27 Q24 2 44 27 Q24 17 4 27Z" fill="#a78bfa" ${IO}/><path d="M4 27 Q24 42 44 27" fill="none" ${IO}/><path d="M12 35 L9 40 M24 38 V44 M36 35 L39 40" fill="none" ${IO}/>`,
+    liner: tilt(`<rect x="19" y="3" width="10" height="30" rx="2.5" fill="#38bdf8" ${IO}/><path d="M19 33 L24 46 L29 33Z" fill="#f1d3a8" ${IO}/><path d="M22 41 L24 46 L26 41Z" fill="#1b1424"/>`),
+    mascara: tilt(`<rect x="18.5" y="26" width="11" height="20" rx="4.5" fill="#7c3aed" ${IO}/><rect x="22.3" y="14" width="3.4" height="12" fill="#94a3b8"/><path d="M17.5 14 h13 M16.5 10 h15 M17.5 6 h13 M20 2.5 h8" stroke="#1b1424" stroke-width="3.2" stroke-linecap="round"/>`),
+    blush: tilt(`<rect x="20.5" y="24" width="7" height="22" rx="3.5" fill="#c4b5fd" ${IO}/><path d="M13 25 Q10 4 24 2 Q38 4 35 25Z" fill="#fb7185" ${IO}/>`),
+    glitter: spark(17, 28, 13) + spark(35, 13, 8, '#f9a8d4') + spark(37, 36, 6, '#7dd3fc'),
+    sticker: `<path d="M24 41 C2 26 8 6 24 14 C40 6 46 26 24 41Z" fill="#fff" ${IO}/><path d="M24 35 C9 25 13 12 24 19 C35 12 39 25 24 35Z" fill="#ef4444"/><ellipse cx="18.5" cy="19.5" rx="2.6" ry="1.7" fill="#fff" opacity=".8"/>`,
+    crayon: tilt(`<rect x="18" y="13" width="12" height="32" rx="2.5" fill="#22c55e" ${IO}/><rect x="19.2" y="23" width="9.6" height="12" fill="#fff" opacity=".6"/><path d="M18 13 L24 1.5 L30 13Z" fill="#22c55e" ${IO}/>`),
+    sponge: `<rect x="5" y="16" width="38" height="24" rx="9" fill="#fde047" ${IO}/><g fill="#eab308"><circle cx="15" cy="25" r="3"/><circle cx="26" cy="22" r="2.2"/><circle cx="34" cy="30" r="3.4"/><circle cx="21" cy="33" r="2"/></g><circle cx="12" cy="9" r="3.4" fill="#e0f2fe" ${IO}/><circle cx="21" cy="6" r="2.2" fill="#e0f2fe" ${IO}/>`,
+    // clothes room
+    dress: `<path d="M17 5 L20 14 L14 21 L7 42 Q24 47 41 42 L34 21 L28 14 L31 5 H27.5 Q24 11 20.5 5Z" fill="#2dd4bf" ${IO}/><path d="M14.5 21 H33.5" fill="none" ${IO}/>`,
+    top: `<path d="M16 5 L4 14 L10 23 L15 19.5 V43 H33 V19.5 L38 23 L44 14 L32 5 Q24 13 16 5Z" fill="#f472b6" ${IO}/>`,
+    bottom: `<path d="M11 5 H37 L40 43 H27.5 L24 21 L20.5 43 H8Z" fill="#60a5fa" ${IO}/><path d="M11.5 11 H36.5" fill="none" ${IO}/>`,
+    shoes: `<path d="M4 39 V21 Q4 19 6 19 H13 Q17 30 30 30 Q44 31 44 39Z" fill="#f472b6" ${IO}/><path d="M4 35 H44 V39 Q44 41 42 41 H6 Q4 41 4 39Z" fill="#fff" ${IO}/><path d="M17 25 l4 -3 M22 28 l4 -3" fill="none" ${IO}/>`,
+    costume: `<path d="M3 19 Q24 7 45 19 Q45 35 33 35 Q26 35 24 28 Q22 35 15 35 Q3 35 3 19Z" fill="#7c3aed" ${IO}/><ellipse cx="14.5" cy="23" rx="5.5" ry="4.5" fill="#fff" ${IO}/><ellipse cx="33.5" cy="23" rx="5.5" ry="4.5" fill="#fff" ${IO}/>`,
+    // extras room
+    head: `<path d="M24 24 L6 11 Q1 24 6 37Z M24 24 L42 11 Q47 24 42 37Z" fill="#f472b6" ${IO}/><circle cx="24" cy="24" r="6" fill="#fb7185" ${IO}/>`,
+    glasses: `<circle cx="13" cy="26" r="9" fill="#bae6fd" ${IO}/><circle cx="35" cy="26" r="9" fill="#bae6fd" ${IO}/><path d="M22 25 Q24 22 26 25 M4 24 L2 17 M44 24 L46 17" fill="none" ${IO}/>`,
+    necklace: `<path d="M7 8 Q24 44 41 8" fill="none" ${IO}/>` + [[9.5, 13], [13.5, 20], [18.5, 25], [29.5, 25], [34.5, 20], [38.5, 13]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.3" fill="#fff" ${IO}/>`).join('') + `<path d="M24 41 C12 33 16 23 24 28 C32 23 36 33 24 41Z" fill="#ef4444" ${IO}/>`,
+    hand: `<path d="M24 31 Q20 38 25 45" fill="none" ${IO}/><ellipse cx="24" cy="17" rx="13" ry="15" fill="#f472b6" ${IO}/><path d="M21 31 h6 l-3 4Z" fill="#f472b6" ${IO}/><ellipse cx="19" cy="11" rx="3" ry="5" fill="#fff" opacity=".7" transform="rotate(24 19 11)"/>`,
+    back: `<path d="M24 26 Q14 2 3 12 Q0 26 24 30Z M24 26 Q34 2 45 12 Q48 26 24 30Z" fill="#bae6fd" ${IO}/><path d="M24 30 Q8 30 9 42 Q20 44 24 34Z M24 30 Q40 30 39 42 Q28 44 24 34Z" fill="#fbcfe8" ${IO}/>`,
+    // the bar of things to do
+    undo: `<path d="M17 8 L6 19 L17 30" fill="none" stroke="#3a2d52" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 19 H29 Q41 19 41 30 Q41 41 29 41 H19" fill="none" stroke="#3a2d52" stroke-width="9" stroke-linecap="round"/><path d="M8 19 H29 Q41 19 41 30 Q41 41 29 41 H19" fill="none" stroke="#60a5fa" stroke-width="4.6" stroke-linecap="round"/><path d="M17 8 L6 19 L17 30" fill="none" stroke="#60a5fa" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+    clean: `<circle cx="17" cy="29" r="13" fill="#e0f2fe" ${IO}/><circle cx="35" cy="14" r="8.5" fill="#e0f2fe" ${IO}/><circle cx="37" cy="36" r="5.5" fill="#e0f2fe" ${IO}/><path d="M9 26 Q11 19 17 18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M30 12 Q31 9 34 8.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`,
+    again: `<path d="M38 15 A16 16 0 1 0 40 28" fill="none" stroke="#3a2d52" stroke-width="9" stroke-linecap="round"/><path d="M38 15 A16 16 0 1 0 40 28" fill="none" stroke="#fb923c" stroke-width="4.6" stroke-linecap="round"/><path d="M28 14 H40 V3Z" fill="#fb923c" ${IO}/>`,
+    dice: `<rect x="6" y="6" width="36" height="36" rx="9" fill="#fff" ${IO}/><g fill="#ef4444"><circle cx="15.5" cy="15.5" r="3.2"/><circle cx="32.5" cy="15.5" r="3.2"/><circle cx="24" cy="24" r="3.2"/><circle cx="15.5" cy="32.5" r="3.2"/><circle cx="32.5" cy="32.5" r="3.2"/></g>`,
+    camera: `<path d="M16 13 L19 7 H29 L32 13" fill="#94a3b8" ${IO}/><rect x="4" y="13" width="40" height="28" rx="7" fill="#fff" ${IO}/><circle cx="24" cy="27" r="9.5" fill="#7dd3fc" ${IO}/><circle cx="24" cy="27" r="4.5" fill="#1e3a8a"/><circle cx="21" cy="24" r="2" fill="#fff"/><circle cx="37" cy="20" r="2.4" fill="#fde047" ${IO}/>`,
+    album: `<rect x="12" y="5" width="30" height="27" rx="4" fill="#fbcfe8" ${IO} transform="rotate(9 27 18)"/><rect x="5" y="13" width="32" height="29" rx="4" fill="#fff" ${IO}/><rect x="9" y="17" width="24" height="16" rx="2" fill="#bae6fd"/><path d="M9 31 L17 23 L23 29 L27 26 L33 32 V33 H9Z" fill="#4ade80"/><circle cx="27" cy="21.5" r="2.4" fill="#fde047"/>`,
+    home: `<path d="M5 24 L24 6 L43 24" fill="none" stroke="#3a2d52" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 22 V41 H38 V22 L24 9Z" fill="#fde68a" ${IO}/><path d="M5 24 L24 6 L43 24" fill="none" stroke="#ef4444" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="28" width="8" height="13" rx="1.5" fill="#b45309" ${IO}/>`,
+    soundOn: `<path d="M5 18 H13 L24 8 V40 L13 30 H5Z" fill="#a78bfa" ${IO}/><path d="M30 17 Q35 24 30 31 M35 11 Q44 24 35 37" fill="none" stroke="#3a2d52" stroke-width="3.4" stroke-linecap="round"/>`,
+    soundOff: `<path d="M5 18 H13 L24 8 V40 L13 30 H5Z" fill="#cbd5e1" ${IO}/><path d="M31 18 L42 30 M42 18 L31 30" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>`,
+    backArrow: `<path d="M22 8 L6 24 L22 40 V30 H42 V18 H22Z" fill="#60a5fa" ${IO}/>`,
+    download: `<path d="M18 5 H30 V21 H39 L24 37 L9 21 H18Z" fill="#4ade80" ${IO}/><rect x="7" y="39" width="34" height="5" rx="2.5" fill="#3a2d52"/>`,
+    none: `<circle cx="24" cy="24" r="17" fill="#fff" stroke="#ef4444" stroke-width="5"/><path d="M12.5 12.5 L35.5 35.5" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>`,
+  };
+  const ico = name => `<svg class="ic" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+
   // ---------- what there is to choose ----------
   const SKINS = ['#ffe3cf', '#f6c9a0', '#dda06b', '#b0703c', '#7c4a25'];
   const EYES = ['#6b4423', '#3b82f6', '#22a06b', '#8b5cf6', '#475569'];
@@ -311,13 +391,14 @@
     mermaid: { dress: 'mermaid', dressColor: '#2dd4bf', head: 'starfish', back: 'none', hand: 'none' },
     doctor: { dress: 'doctor', head: 'headlamp', back: 'none', hand: 'none', shoes: 'sneakers', shoeColor: '#f8fafc' },
   };
-  // the five rooms, and the shelves in each: [what it changes, its picture]
+  // the five rooms: [name, its colour, the colour of its box, the tools in it]. A tool's picture is ICONS[its name]
+  // (the hairstyle tool's is 'style', because 'hair' is the room).
   const SECTIONS = [
-    ['hair', '💇', [['hair', '✂️'], ['hairColor', '🖍️'], ['skin', '🙂'], ['eye', '👁️']]],
-    ['makeup', '💄', []], // (its shelves are the make-up tools: see MAKEUP)
-    ['clothes', '👗', [['dress', '👗'], ['top', '👚'], ['bottom', '👖'], ['shoes', '👟'], ['costume', '🦸']]],
-    ['extras', '👑', [['head', '👑'], ['glasses', '👓'], ['necklace', '📿'], ['hand', '🎈'], ['back', '🧚']]],
-    ['place', '🖼️', [['bg', '🖼️']]],
+    ['hair', '#fbbf24', '#fffbeb', ['hair', 'hairColor', 'skin', 'eye']],
+    ['makeup', '#f472b6', '#fdf2f8', []], // (its tools are the make-up tools: see MAKEUP)
+    ['clothes', '#2dd4bf', '#f0fdfa', ['dress', 'top', 'bottom', 'shoes', 'costume']],
+    ['extras', '#a78bfa', '#f5f3ff', ['head', 'glasses', 'necklace', 'hand', 'back']],
+    ['place', '#60a5fa', '#eff6ff', ['bg']],
   ];
   const SWATCHES = ['hairColor', 'skin', 'eye'];
   const FACE_WORK = ['hair', 'hairColor', 'skin', 'eye', 'head', 'glasses'];
@@ -624,22 +705,28 @@
   const ZONE = Object.fromEntries(Object.entries(ZONES).map(([k, d]) => [k, new Path2D(d)]));
   //   zone: where it paints   r: how wide   a: how strong   soft: a powdery edge   how: 'glitter' (sparkles), 'sticker', 'wipe' or plain paint
   const MAKEUP = {
-    lipstick: { icon: '💄', zone: 'lips', r: 8, a: 1, colors: ['#ef4444', '#ec4899', '#f472b6', '#fb923c', '#a855f7', '#9f1239', '#38bdf8'] },
-    gloss: { icon: '💋', zone: 'lips', r: 6, how: 'glitter', colors: ['#ffffff', '#ffd1e3', '#fff1b8'] },
-    shadow: { icon: '🎨', zone: 'lids', r: 9, a: .8, colors: ['#a78bfa', '#f472b6', '#38bdf8', '#34d399', '#facc15', '#fb923c', '#94a3b8'] },
-    liner: { icon: '✏️', zone: 'liner', r: 6, a: 1, colors: ['#1b1424', '#6b3e23', '#2563eb', '#7c3aed', '#0d9488', '#db2777'] },
-    mascara: { icon: '👁️', zone: 'lashes', r: 9, a: 1, colors: ['#1b1424', '#6b3e23', '#1d4ed8', '#7c3aed'] },
-    blush: { icon: '☺️', zone: 'cheeks', r: 15, a: .12, soft: true, colors: ['#fb7185', '#fda4af', '#fdba74', '#f0abfc', '#f87171'] },
-    glitter: { icon: '✨', zone: 'face', r: 10, how: 'glitter', colors: ['#fde047', '#f472b6', '#38bdf8', '#a78bfa', '#ffffff'] },
-    sticker: { icon: '🦋', zone: 'face', how: 'sticker', colors: ['heart', 'star', 'flower', 'butterfly', 'rainbow', 'gem'] },
-    crayon: { icon: '🖍️', zone: 'face', r: 3.2, a: 1, colors: ['#ef4444', '#fb923c', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#ffffff', '#1b1424'] },
-    sponge: { icon: '🧽', how: 'wipe', r: 13, colors: [] },
+    lipstick: { zone: 'lips', r: 8, a: 1, colors: ['#ef4444', '#ec4899', '#f472b6', '#fb923c', '#a855f7', '#9f1239', '#38bdf8'] },
+    gloss: { zone: 'lips', r: 6, how: 'glitter', colors: ['#ffffff', '#ffd1e3', '#fff1b8'] },
+    shadow: { zone: 'lids', r: 9, a: .8, colors: ['#a78bfa', '#f472b6', '#38bdf8', '#34d399', '#facc15', '#fb923c', '#94a3b8'] },
+    liner: { zone: 'liner', r: 6, a: 1, colors: ['#1b1424', '#6b3e23', '#2563eb', '#7c3aed', '#0d9488', '#db2777'] },
+    mascara: { zone: 'lashes', r: 9, a: 1, colors: ['#1b1424', '#6b3e23', '#1d4ed8', '#7c3aed'] },
+    blush: { zone: 'cheeks', r: 15, a: .12, soft: true, colors: ['#fb7185', '#fda4af', '#fdba74', '#f0abfc', '#f87171'] },
+    glitter: { zone: 'face', r: 10, how: 'glitter', colors: ['#fde047', '#f472b6', '#38bdf8', '#a78bfa', '#ffffff'] },
+    sticker: { zone: 'face', how: 'sticker', colors: ['heart', 'star', 'flower', 'butterfly', 'rainbow', 'gem'] },
+    crayon: { zone: 'face', r: 3.2, a: 1, colors: ['#ef4444', '#fb923c', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#ffffff', '#1b1424'] },
+    sponge: { how: 'wipe', r: 13, colors: [] },
   };
   const brush = Object.fromEntries(Object.entries(MAKEUP).map(([k, t]) => [k, t.colors[0]])); // the colour on each tool
   let makeupURL = saved.makeup || '';
   function resetPaint() { mx.setTransform(MK.px, 0, 0, MK.px, -MK.x * MK.px, -MK.y * MK.px); }
   resetPaint();
   if (makeupURL) { const img = new Image(); img.onload = () => { mx.setTransform(1, 0, 0, 1, 0, 0); mx.drawImage(img, 0, 0, mk.width, mk.height); resetPaint(); }; img.src = makeupURL; }
+  // put a saved picture of her make-up back ('' = a clean face)
+  function setPaint(url) {
+    mx.setTransform(1, 0, 0, 1, 0, 0); mx.clearRect(0, 0, mk.width, mk.height); resetPaint();
+    makeupURL = url || ''; saved.makeup = makeupURL; save.set(saved);
+    if (url) { const img = new Image(); img.onload = () => { if (makeupURL !== url) return; mx.setTransform(1, 0, 0, 1, 0, 0); mx.drawImage(img, 0, 0, mk.width, mk.height); resetPaint(); }; img.src = url; }
+  }
   function keepPaint() { try { makeupURL = mk.toDataURL('image/png'); saved.makeup = makeupURL; save.set(saved); } catch (e) {} }
 
   const starD = (x, y, r, n = 5, inner = .46) => 'M' + Array.from({ length: n * 2 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r * inner : r; return f1(x + Math.cos(a) * q) + ' ' + f1(y + Math.sin(a) * q); }).join(' L') + 'Z';
@@ -710,6 +797,7 @@
   mk.addEventListener('pointerdown', e => {
     if (sec !== 'makeup') return;
     e.preventDefault(); try { mk.setPointerCapture(e.pointerId); } catch (err) {}
+    remember();
     last = null; hold(sub, e); rub(e);
   });
   mk.addEventListener('pointermove', e => { if (sec !== 'makeup' || !e.buttons && e.pointerType === 'mouse') return; if (last) { hold(sub, e); rub(e); } });
@@ -734,25 +822,26 @@
       opts.appendChild(b);
     }
     if (t.how === 'wipe') {
-      const b = document.createElement('button'); b.className = 'opt'; b.textContent = '🫧'; b.setAttribute('aria-label', 'Wash everything off');
-      b.onclick = () => { mx.setTransform(1, 0, 0, 1, 0, 0); mx.clearRect(0, 0, mk.width, mk.height); resetPaint(); keepPaint(); Kit.sfx.whoosh(); Kit.burstAt(mk, ['🫧', '💧'], 10, 120); };
+      const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = ico('clean'); b.setAttribute('aria-label', 'Wash everything off');
+      b.onclick = wash;
       opts.appendChild(b);
     }
   }
 
-  SECTIONS[1][2] = Object.entries(MAKEUP).map(([k, t]) => [k, t.icon]);
+  SECTIONS[1][3] = Object.keys(MAKEUP);
 
   const patternDot = (p, c) => `<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg"><rect width="44" height="44" fill="${c}"/>${p === 'plain' ? '' : print(p, c, [-6, -4, 50, 48])}</svg>`;
   function paintPanel() {
     $('secs').innerHTML = ''; $('subs').innerHTML = '';
-    for (const [k, icon, subs] of SECTIONS) {
-      const b = document.createElement('button'); b.className = 'btn sec' + (k === sec ? ' sel' : ''); b.textContent = icon; b.setAttribute('aria-label', k);
-      b.onclick = () => { if (k === sec) return; sec = k; sub = lastSub[k] || subs[0][0]; Kit.sfx.pop(); paintPanel(); paintScene(); Kit.say(k === 'makeup' ? 'du.makeup' : 'du.room.' + k); };
+    for (const [k, color, tint, tools] of SECTIONS) {
+      const b = document.createElement('button'); b.className = 'sec' + (k === sec ? ' sel' : ''); b.style.setProperty('--c', color); b.innerHTML = ico(k); b.setAttribute('aria-label', k);
+      b.onclick = () => { if (k === sec) return; sec = k; sub = lastSub[k] || tools[0]; Kit.sfx.pop(); paintPanel(); paintScene(); Kit.say(k === 'makeup' ? 'du.makeup' : 'du.room.' + k); };
       $('secs').appendChild(b);
+      if (k === sec) { $('panel').style.setProperty('--room', color); $('panel').style.setProperty('--tint', tint); }
     }
-    const subs = SECTIONS.find(s => s[0] === sec)[2];
-    if (subs.length > 1) for (const [k, icon] of subs) {
-      const b = document.createElement('button'); b.className = 'btn sub' + (k === sub ? ' sel' : ''); b.textContent = icon; b.setAttribute('aria-label', k);
+    const tools = SECTIONS.find(s => s[0] === sec)[3];
+    if (tools.length > 1) for (const k of tools) {
+      const b = document.createElement('button'); b.className = 'btn sub' + (k === sub ? ' sel' : ''); b.innerHTML = ico(k === 'hair' ? 'style' : k); b.setAttribute('aria-label', k);
       b.onclick = () => { sub = k; lastSub[sec] = k; Kit.sfx.pop(); paintPanel(); paintScene(); };
       $('subs').appendChild(b);
     }
@@ -762,9 +851,9 @@
       const b = document.createElement('button');
       // a costume is "on" when its suit and its hat are
       const sel = sub === 'costume' ? look.dress === COSTUMES[o].dress && look.head === COSTUMES[o].head : look[sub] === o;
-      if (SWATCHES.includes(sub)) { b.className = 'opt swatch' + (o === 'none' ? ' none' : '') + (sel ? ' sel' : ''); if (o === 'none') b.textContent = '🚫'; else b.style.background = o; }
-      else if (sub === 'bg') { b.className = 'opt bgopt' + (sel ? ' sel' : ''); b.innerHTML = '<div class="thumb">' + Scenery.backdrop(BGS[o].back) + '</div><span class="icon">' + BGS[o].icon + '</span>'; }
-      else if (o === 'none') { b.className = 'opt' + (sel ? ' sel' : ''); b.textContent = '🚫'; }
+      if (SWATCHES.includes(sub)) { b.className = 'opt swatch' + (o === 'none' ? ' none' : '') + (sel ? ' sel' : ''); if (o === 'none') b.innerHTML = ico('none'); else b.style.background = o; }
+      else if (sub === 'bg') { b.className = 'opt bgopt' + (sel ? ' sel' : ''); b.innerHTML = '<div class="thumb">' + Scenery.backdrop(BGS[o].back) + '</div>'; }
+      else if (o === 'none') { b.className = 'opt' + (sel ? ' sel' : ''); b.innerHTML = ico('none'); }
       else {
         b.className = 'opt' + (sel ? ' sel' : '');
         const them = sub === 'costume' ? { ...look, ...COSTUMES[o] } : sub === 'top' || sub === 'bottom' ? { ...look, dress: 'none', [sub]: o } : { ...look, [sub]: o };
@@ -786,17 +875,39 @@
     if (on) {
       for (const c of COLORS) {
         const b = document.createElement('button'); b.className = 'dot' + (look[dyed[0]] === c ? ' sel' : ''); b.style.background = c; b.setAttribute('aria-label', 'colour ' + c);
-        b.onclick = () => { look[dyed[0]] = c; changed(); };
+        b.onclick = () => { remember(); look[dyed[0]] = c; changed(); };
         $('colors').appendChild(b);
       }
       if (dyed[1]) for (const p of PATTERNS) {
         const b = document.createElement('button'); b.className = 'dot' + (look[dyed[1]] === p ? ' sel' : ''); b.innerHTML = patternDot(p, look[dyed[0]]); b.setAttribute('aria-label', 'pattern ' + p);
-        b.onclick = () => { look[dyed[1]] = p; changed(); };
+        b.onclick = () => { remember(); look[dyed[1]] = p; changed(); };
         $('patterns').appendChild(b);
       }
     }
   }
+  // ---------- undo, wash and start over ----------
+  // every change (a piece of clothing, a colour, one stroke of make-up) can be taken back, the last 30 of them
+  const before = [];
+  function remember() { before.push([JSON.stringify(look), makeupURL]); if (before.length > 30) before.shift(); $('undoBtn').disabled = false; }
+  function redraw() { saved.girl = look; save.set(saved); paintScene(); paintPanel(); }
+  $('undoBtn').disabled = true;
+  $('undoBtn').onclick = () => {
+    const was = before.pop(); if (!was) return;
+    look = JSON.parse(was[0]); if (was[1] !== makeupURL) setPaint(was[1]);
+    $('undoBtn').disabled = !before.length; changed.last = null;
+    Kit.tone(520, .12, { type: 'triangle', to: 320 }); redraw();
+  };
+  // all the make-up off (her clothes stay on)
+  function wash() { remember(); setPaint(''); Kit.sfx.whoosh(); Kit.burstAt(mk, ['🫧', '💧'], 10, 120); }
+  $('cleanBtn').onclick = wash;
+  // a fresh girl: the first look, a clean face (and undo brings the old one back)
+  $('newBtn').onclick = () => {
+    remember(); look = { ...FIRST }; setPaint(''); changed.last = null;
+    Kit.sfx.whoosh(); redraw(); cheer(); Kit.burstAt($('doll'), ['✨', '⭐'], 8, 140);
+  };
+
   function choose(what, o) {
+    remember();
     if (what === 'costume') look = { ...look, ...COSTUMES[o] };
     else {
       look[what] = o;
@@ -821,6 +932,7 @@
   }
 
   $('diceBtn').onclick = () => {
+    remember();
     // sometimes a whole costume, otherwise a mix of everything in the wardrobe (her face stays her own)
     const any = k => pick(OPTIONS[k]);
     if (Math.random() < .35) look = { ...look, glasses: 'none', necklace: 'none', ...COSTUMES[any('costume')] };
@@ -891,6 +1003,10 @@
   $('bigSave').onclick = () => { if (bigPhoto) { Kit.sfx.ding(); Saved.photos.save([bigPhoto]); } };
 
   Kit.soundButton('soundBtn');
+  // drawn pictures on the buttons that are always there (the sound button's follows Kit's on/off)
+  document.querySelectorAll('[data-ic]').forEach(b => { b.innerHTML = ico(b.dataset.ic); });
+  const paintSound = () => { $('soundBtn').innerHTML = ico(Kit.muted ? 'soundOff' : 'soundOn'); };
+  $('soundBtn').addEventListener('click', paintSound); paintSound();
   paintRoom(); paintScene(); paintPanel();
   addEventListener('resize', () => { paintRoom(); paintScene(); });
   if (self.ResizeObserver) new ResizeObserver(() => paintScene()).observe($('scene'));
