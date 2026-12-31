@@ -24,18 +24,27 @@
   #sceneBack, #sceneDecor { position: absolute; inset: 0; }
   #sceneDecor { pointer-events: none; }
   /* the girl; face work (hair, make-up, hats) zooms in on her head */
-  #doll { position: absolute; inset: 3% 6% 0; pointer-events: none; transition: transform .45s cubic-bezier(.3,1.25,.5,1); transform-origin: 50% 8%; }
+  /* (three layers: her, the make-up she paints on, and what stays on top of it: eyes, fringe, hat) */
+  #doll { position: absolute; bottom: 0; left: 50%; height: 97%; aspect-ratio: 300 / 520; translate: -50% 0; pointer-events: none; transition: transform .45s cubic-bezier(.3,1.25,.5,1); transform-origin: 50% 8%; }
   #doll.closeup { transform: scale(1.9); }
+  #dollUnder, #dollOver, #mkHint { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #mk { position: absolute; left: 20%; top: 12.308%; width: 60%; height: 34.615%; touch-action: none; }
   #doll svg * { pointer-events: visiblePainted; }
-  #doll svg, .opt svg, .tool svg { width: 100%; height: 100%; display: block; overflow: visible; }
-  #doll.cheer svg { animation: kit-bob .5s ease-in-out 3; }
+  #doll.painting svg, #doll.painting svg * { pointer-events: none; }
+  #doll.painting #mk { pointer-events: auto; cursor: crosshair; }
+  #mkHint { pointer-events: none; overflow: visible; }
+  .du-march { animation: du-march 1s linear infinite; }
+  @keyframes du-march { to { stroke-dashoffset: -8; } }
+  #doll svg, .opt svg, .held svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .opt canvas { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .opt.face { width: 82px; height: 82px; }
+  #doll.cheer > * { animation: kit-bob .5s ease-in-out 3; }
+  /* the tool in her hand, under her finger while she paints */
+  .held { position: fixed; z-index: 70; width: 96px; height: 96px; pointer-events: none; filter: drop-shadow(0 4px 3px rgba(40,50,90,.3)); }
   .du-blink { transform-box: fill-box; transform-origin: center; animation: du-blink 4.6s infinite; }
   @keyframes du-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
   .du-sway { transform-box: fill-box; transform-origin: 50% 0; animation: du-sway 3.4s ease-in-out infinite; }
   @keyframes du-sway { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-  /* the lipstick, brush or puff that dabs the make-up on */
-  .tool { position: absolute; z-index: 3; width: 96px; height: 96px; pointer-events: none; animation: du-dab .75s ease-in-out forwards; }
-  @keyframes du-dab { 0% { opacity: 0; transform: translate(40px, -40px); } 18% { opacity: 1; transform: translate(-14px, 0); } 38% { transform: translate(14px, 0); } 58% { transform: translate(-12px, 0); } 78% { opacity: 1; transform: translate(10px, 0); } 100% { opacity: 0; transform: translate(40px, -40px); } }
   .du-flag { transform-box: fill-box; transform-origin: 50% 0; animation: du-flag 2.6s ease-in-out infinite; }
   @keyframes du-flag { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
   .du-rock { animation: du-rock 5s ease-in-out infinite; }
@@ -48,7 +57,7 @@
   #secs { display: flex; gap: min(10px, 2vw); justify-content: center; }
   .sec { width: min(70px, 16.5vw); height: min(70px, 16.5vw); font-size: min(36px, 8.6vw); }
   .sec.sel { background: #f0abfc; box-shadow: 0 6px 0 rgba(40,50,90,.18), 0 0 0 4px #c026d3; }
-  #subs { display: flex; gap: 8px; justify-content: center; min-height: 54px; }
+  #subs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 54px; }
   .sub { width: 54px; height: 54px; font-size: 27px; box-shadow: 0 4px 0 rgba(40,50,90,.16); }
   .sub.sel { background: #fef08a; box-shadow: 0 4px 0 rgba(40,50,90,.16), 0 0 0 4px #f59e0b; }
   #opts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-content: flex-start; width: 100%; height: min(30vh, 250px); overflow-y: auto; touch-action: pan-y; padding: 6px 2px; }
@@ -87,7 +96,7 @@
   <div id="room"><div id="roomBack"></div><div id="roomDecor"></div></div>
   <a class="btn corner left" href="../../" aria-label="Back to Yas's Games">🏠</a>
   <button id="soundBtn" class="btn corner right" aria-label="Sound on or off">🔊</button>
-  <div id="scene"><div id="sceneBack"></div><div id="sceneDecor"></div><div id="doll"></div></div>
+  <div id="scene"><div id="sceneBack"></div><div id="sceneDecor"></div><div id="doll"><div id="dollUnder"></div><canvas id="mk" width="540" height="540"></canvas><svg id="mkHint" viewBox="0 0 300 520" xmlns="http://www.w3.org/2000/svg"></svg><div id="dollOver"></div></div></div>
   <div id="panel">
     <div id="secs"></div>
     <div id="subs"></div>
@@ -279,11 +288,6 @@
   const OPTIONS = {
     hair: ['long', 'bob', 'pigtails', 'ponytail', 'buns', 'curly', 'braids', 'pixie'],
     hairColor: HAIRS, skin: SKINS, eye: EYES,
-    // make-up: lipstick, eyeshadow and blush are colours ('none' wipes it off), face paint is a little picture
-    lips: ['none', '#ef4444', '#ec4899', '#f472b6', '#fb923c', '#a855f7', '#9f1239', '#38bdf8'],
-    shadow: ['none', '#a78bfa', '#f472b6', '#38bdf8', '#34d399', '#facc15', '#fb923c', '#94a3b8'],
-    blush: ['none', '#fda4af', '#fb7185', '#fdba74', '#f0abfc', '#f87171'],
-    paint: ['none', 'hearts', 'stars', 'freckles', 'cat', 'butterfly', 'rainbow', 'gems'],
     dress: ['party', 'gown', 'tutu', 'sun', 'pinafore', 'collar'],
     top: ['tee', 'sweater', 'tank', 'hoodie'],
     bottom: ['skirt', 'jeans', 'shorts', 'leggings'],
@@ -310,15 +314,17 @@
   // the five rooms, and the shelves in each: [what it changes, its picture]
   const SECTIONS = [
     ['hair', '💇', [['hair', '✂️'], ['hairColor', '🖍️'], ['skin', '🙂'], ['eye', '👁️']]],
-    ['makeup', '💄', [['lips', '💄'], ['shadow', '🎨'], ['blush', '☺️'], ['paint', '🦋']]],
+    ['makeup', '💄', []], // (its shelves are the make-up tools: see MAKEUP)
     ['clothes', '👗', [['dress', '👗'], ['top', '👚'], ['bottom', '👖'], ['shoes', '👟'], ['costume', '🦸']]],
     ['extras', '👑', [['head', '👑'], ['glasses', '👓'], ['necklace', '📿'], ['hand', '🎈'], ['back', '🧚']]],
     ['place', '🖼️', [['bg', '🖼️']]],
   ];
-  const SWATCHES = ['hairColor', 'skin', 'eye', 'lips', 'shadow', 'blush'];
-  const FACE_WORK = ['hair', 'hairColor', 'skin', 'eye', 'lips', 'shadow', 'blush', 'paint', 'head', 'glasses'];
+  const SWATCHES = ['hairColor', 'skin', 'eye'];
+  const FACE_WORK = ['hair', 'hairColor', 'skin', 'eye', 'head', 'glasses'];
+  // where the make-up she paints sits on her: a square of her face, and how many pixels to each of its units
+  const MK = { x: 60, y: 64, size: 180, px: 3 };
   // which bit of her each shelf shows on its buttons (a viewBox on the doll)
-  const CROP = { hair: '14 20 272 272', paint: '62 96 176 150', head: '14 4 272 250', glasses: '62 96 176 130', dress: '34 226 232 268', top: '60 226 180 130', bottom: '76 310 148 164',
+  const CROP = { hair: '14 20 272 272', head: '14 4 272 250', glasses: '62 96 176 130', dress: '34 226 232 268', top: '60 226 180 130', bottom: '76 310 148 164',
     shoes: '92 420 116 76', necklace: '96 214 108 84', hand: '150 226 150 168' };
   const DYED = { dress: ['dressColor', 'dressPattern'], top: ['topColor', 'topPattern'], bottom: ['bottomColor', 'bottomPattern'], shoes: ['shoeColor'] };
 
@@ -326,10 +332,11 @@
   const saved = save.get({ girl: null, cheered: [] });
   // photos live in Saved.photos; older versions kept them in this save
   if (saved.photos) Saved.photos.adopt('dress-up', saved.photos).then(ok => { if (ok) { delete saved.photos; save.set(saved); } });
-  const FIRST = { hair: 'long', hairColor: HAIRS[1], skin: SKINS[0], eye: EYES[0], lips: 'none', shadow: 'none', blush: '#fda4af', paint: 'none',
+  const FIRST = { hair: 'long', hairColor: HAIRS[1], skin: SKINS[0], eye: EYES[0],
     dress: 'none', dressColor: COLORS[0], dressPattern: 'plain', top: 'tee', topColor: COLORS[0], topPattern: 'hearts', bottom: 'skirt', bottomColor: COLORS[7], bottomPattern: 'plain',
     shoes: 'sneakers', shoeColor: COLORS[8], head: 'none', glasses: 'none', necklace: 'none', hand: 'none', back: 'none', bg: 'studio' };
-  // (the paper doll of the first Dress-Up Studio was saved as "look"; she isn't carried over)
+  // (the paper doll of the first Dress-Up Studio was saved as "look"; she isn't carried over. Her make-up is
+  // saved apart from her look, as the picture she painted: saved.makeup)
   let look = { ...FIRST, ...saved.girl };
   let sec = 'hair', sub = 'hair';
   const lastSub = {};
@@ -503,43 +510,30 @@
     jetpack: () => both(k => `<rect x="${150 - 58 * k - 19}" y="256" width="38" height="92" rx="16" fill="#94a3b8" stroke="#475569" stroke-width="3"/><rect x="${150 - 58 * k - 12}" y="270" width="24" height="10" rx="5" fill="#e2e8f0"/><path d="M${150 - 58 * k - 13} 350 Q${150 - 58 * k} 396 ${150 - 58 * k + 13} 350Z" fill="#fb923c" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/><path d="M${150 - 58 * k - 6} 350 Q${150 - 58 * k} 374 ${150 - 58 * k + 6} 350Z" fill="#fde047"/>`),
   };
 
-  // ---------- make-up ----------
-  function facePaint(kind, skd) {
-    switch (kind) {
-      case 'hearts': return heart(100, 186, 10, '#ef4444') + heart(200, 186, 10, '#ef4444') + heart(84, 168, 4.5, '#f472b6') + heart(216, 168, 4.5, '#f472b6');
-      case 'stars': return star5(214, 132, 13, '#fde047', 'stroke="#ca8a04" stroke-width="1.5"') + star5(228, 160, 6.5, '#fde047', 'stroke="#ca8a04" stroke-width="1.2"') + star5(86, 136, 8, '#fde047', 'stroke="#ca8a04" stroke-width="1.2"') + star5(204, 192, 5, '#fff', 'stroke="#ca8a04" stroke-width="1"');
-      case 'freckles': return [[104, 178], [114, 184], [94, 186], [126, 178], [186, 184], [196, 178], [206, 186], [174, 178], [150, 172]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${skd}" opacity=".8"/>`).join('');
-      case 'cat': return shape('M141 172 h18 l-9 10Z', '#f472b6', '#be185d', 2) + line('M104 180 l-30 -8 M104 188 l-30 4 M196 180 l30 -8 M196 188 l30 4', '#2b2238', 3) +
-        [[128, 186], [120, 180], [172, 186], [180, 180]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#2b2238"/>`).join('');
-      case 'butterfly': return `<g transform="translate(202 184)"><ellipse cx="-9" cy="-6" rx="10" ry="8" transform="rotate(-24 -9 -6)" fill="#c084fc" stroke="#7e22ce" stroke-width="1.6"/><ellipse cx="9" cy="-6" rx="10" ry="8" transform="rotate(24 9 -6)" fill="#c084fc" stroke="#7e22ce" stroke-width="1.6"/>` +
-        `<ellipse cx="-7" cy="7" rx="7" ry="6" fill="#f472b6" stroke="#be185d" stroke-width="1.6"/><ellipse cx="7" cy="7" rx="7" ry="6" fill="#f472b6" stroke="#be185d" stroke-width="1.6"/><ellipse cx="0" cy="0" rx="2.2" ry="10" fill="#7e22ce"/><circle cx="-10" cy="-7" r="2.4" fill="#fde047"/><circle cx="10" cy="-7" r="2.4" fill="#fde047"/></g>` + star5(96, 180, 6, '#fde047', 'stroke="#ca8a04" stroke-width="1.2"');
-      case 'rainbow': return ['#ef4444', '#facc15', '#22c55e', '#3b82f6'].map((col, i) => `<path d="M${182 + i * 5} 194 A${18 - i * 5} ${18 - i * 5} 0 0 1 ${218 - i * 5} 194" fill="none" stroke="${col}" stroke-width="5"/>`).join('') + `<circle cx="182" cy="196" r="6" fill="#fff"/><circle cx="218" cy="196" r="6" fill="#fff"/>` + heart(100, 186, 7, '#f472b6');
-      case 'gems': return both(k => [[58, 180, '#38bdf8'], [46, 186, '#f472b6'], [34, 184, '#a78bfa']].map(([dx, y, col]) => `<circle cx="${150 - dx * k}" cy="${y}" r="4.4" fill="${col}" stroke="#fff" stroke-width="1.5"/><circle cx="${150 - dx * k - 1.2}" cy="${y - 1.2}" r="1.3" fill="#fff"/>`).join(''));
-    }
-    return '';
+  // ---------- her face ----------
+  // Make-up is painted by hand (see "painting her make-up" below), so the face comes in two parts with the
+  // paint in between: what is under it (skin, cheeks, lips) and what stays on top (eyes, lashes, the smile).
+  const LIPS = 'M133 193 Q142 186 150 190 Q158 186 167 193 Q150 212 133 193Z';
+  function faceUnder(l) {
+    return both(k => `<ellipse cx="${150 - 50 * k}" cy="187" rx="15" ry="10" fill="#ff9aa8" opacity=".32"/>`) + `<path d="${LIPS}" fill="#e8798c" opacity=".55"/>`;
   }
-  function face(l, skd, hcd) {
-    const has = v => v && v !== 'none';
-    let s = '';
-    if (has(l.blush)) s += both(k => `<ellipse cx="${150 - 50 * k}" cy="187" rx="15" ry="10" fill="${l.blush}" opacity=".6"/>`);
-    if (has(l.paint)) s += facePaint(l.paint, skd);
-    if (has(l.shadow)) s += both(k => `<path d="M${150 - 51 * k} 158 Q${150 - 34 * k} 122 ${150 - 13 * k} 156 Q${150 - 32 * k} 138 ${150 - 51 * k} 158Z" fill="${l.shadow}" opacity=".92"/>`);
-    s += both(k => { const x = 150 - 32 * k; return `<g class="du-blink"><ellipse cx="${x}" cy="161" rx="15.5" ry="18.5" fill="#fff"/><circle cx="${x}" cy="163" r="12" fill="${l.eye}"/><circle cx="${x}" cy="163" r="12" fill="none" stroke="${shade(l.eye, -55)}" stroke-width="2.5"/>` +
+  function faceOver(l, skd, hcd) {
+    return both(k => { const x = 150 - 32 * k; return `<g class="du-blink"><ellipse cx="${x}" cy="161" rx="15.5" ry="18.5" fill="#fff"/><circle cx="${x}" cy="163" r="12" fill="${l.eye}"/><circle cx="${x}" cy="163" r="12" fill="none" stroke="${shade(l.eye, -55)}" stroke-width="2.5"/>` +
       `<circle cx="${x}" cy="164" r="6" fill="#1b1424"/><circle cx="${x - 4.5}" cy="157.5" r="4" fill="#fff"/><circle cx="${x + 4.5}" cy="168" r="2" fill="#fff"/></g>` +
       line(`M${x - 17 * k} 157 Q${x} 136 ${x + 17 * k} 155`, '#2b2238', 4.2) + line(`M${x - 16 * k} 154 l${-7 * k} -5 M${x - 12 * k} 148 l${-5 * k} -7`, '#2b2238', 2.6) +
-      line(`M${x - 15 * k} 132 Q${x - 2 * k} 124 ${x + 12 * k} 130`, hcd, 3.6); });
-    s += line('M146 180 q4 3 8 0', skd, 2.6);
-    s += has(l.lips)
-      ? shape('M133 193 Q142 186 150 190 Q158 186 167 193 Q150 212 133 193Z', l.lips, shade(l.lips, -70), 2) + line('M136 194 Q150 200 164 194', shade(l.lips, -70), 2) + `<ellipse cx="143" cy="201" rx="5" ry="2" fill="#fff" opacity=".55"/>`
-      : line('M135 192 Q150 208 165 192', '#9b3b52', 3.8);
-    return s;
+      line(`M${x - 15 * k} 132 Q${x - 2 * k} 124 ${x + 12 * k} 130`, hcd, 3.6); }) +
+      line('M146 180 q4 3 8 0', skd, 2.6) + line('M135 193 Q150 203 165 193', '#8f3450', 2.8) + line('M133 193 q-3 -1 -4 -4 M167 193 q3 -1 4 -4', '#8f3450', 2.2);
   }
 
-  // ---------- the girl (300 x 520); view: a viewBox, to show only part of her ----------
-  function dollSVG(l, view) {
+  // ---------- the girl (300 x 520) ----------
+  //   view: a viewBox, to show only part of her
+  //   part: 'under' or 'over' the make-up (the screen stacks them around the paint); otherwise all of her, with l.mk
+  //         (a picture of the paint) in between
+  //   bare: without her hat and glasses, so there's room to do her make-up
+  function dollSVG(l, view, part, bare) {
     const sk = l.skin, skd = shade(sk, -48), hc = l.hairColor, hcd = shade(hc, -38), hair = HAIR[l.hair] || HAIR.long;
     const suit = l.dress !== 'none' && DRESS[l.dress] ? l.dress : null, tail = suit === 'mermaid';
-    let s = `<svg viewBox="${view || '0 0 300 520'}" xmlns="http://www.w3.org/2000/svg">`;
+    let s = '';
     if (BACK[l.back]) s += BACK[l.back](l);
     s += hair.back(hc, hcd);
     // legs and feet
@@ -557,14 +551,15 @@
     if (hair.over) s += hair.over(hc, hcd);
     // head
     s += both(k => `<circle cx="${150 - 80 * k}" cy="162" r="12" fill="${sk}" stroke="${skd}" stroke-width="3"/>`);
-    s += `<ellipse cx="150" cy="150" rx="82" ry="78" fill="${sk}" stroke="${skd}" stroke-width="3"/>`;
-    s += face(l, skd, hcd);
-    s += hair.frontArt ? hair.frontArt(hc, hcd) : shape(hair.front, hc, hcd) + line('M96 94 Q122 74 152 72', shade(hc, 55), 5).replace('/>', ' opacity=".45"/>');
-    if (hair.top) s += hair.top();
-    if (GLASSES[l.glasses]) s += GLASSES[l.glasses]();
-    if (HEADWEAR[l.head]) s += HEADWEAR[l.head](l);
-    if (HAND[l.hand]) s += HAND[l.hand]();
-    return s + '</svg>';
+    s += `<ellipse cx="150" cy="150" rx="82" ry="78" fill="${sk}" stroke="${skd}" stroke-width="3"/>` + faceUnder(l);
+    let o = faceOver(l, skd, hcd);
+    o += hair.frontArt ? hair.frontArt(hc, hcd) : shape(hair.front, hc, hcd) + line('M96 94 Q122 74 152 72', shade(hc, 55), 5).replace('/>', ' opacity=".45"/>');
+    if (hair.top) o += hair.top();
+    if (!bare && GLASSES[l.glasses]) o += GLASSES[l.glasses]();
+    if (!bare && HEADWEAR[l.head]) o += HEADWEAR[l.head](l);
+    if (HAND[l.hand]) o += HAND[l.hand]();
+    const paint = l.mk ? `<image href="${l.mk}" x="${MK.x}" y="${MK.y}" width="${MK.size}" height="${MK.size}"/>` : '';
+    return `<svg viewBox="${view || '0 0 300 520'}" xmlns="http://www.w3.org/2000/svg">` + (part === 'under' ? s : part === 'over' ? o : s + paint + o) + '</svg>';
   }
 
   // ---------- screen ----------
@@ -581,8 +576,13 @@
       if (bg.bubbles) Scenery.extras(d, { bubbles: 6 });
       hookTaps(Scenery.place(d, bg.props, r.width, r.height));
     }
-    $('doll').innerHTML = dollSVG(look);
-    $('doll').classList.toggle('closeup', FACE_WORK.includes(sub));
+    // in the make-up room her hat and glasses come off, so her whole face is free
+    const painting = sec === 'makeup';
+    $('dollUnder').innerHTML = dollSVG(look, null, 'under');
+    $('dollOver').innerHTML = dollSVG(look, null, 'over', painting);
+    $('doll').classList.toggle('closeup', painting || FACE_WORK.includes(sub));
+    $('doll').classList.toggle('painting', painting);
+    paintHint();
   }
   function paintRoom() {
     const key = innerWidth + 'x' + innerHeight;
@@ -596,27 +596,151 @@
   // a little hello when she taps the girl
   $('doll').addEventListener('pointerdown', () => { cheer(); [0, 1, 2, 3].forEach(i => T(760 + i * 40, .07, { type: 'square', vol: .05, to: 980, delay: i * .08 })); });
 
-  // the lipstick, brush, puff or paintbrush that puts the make-up on: [where on her face, the tool]
-  const TOOLS = {
-    lips: [150, 198, c => `<g transform="rotate(-38 48 48)"><rect x="34" y="40" width="28" height="44" rx="5" fill="#334155" stroke="#0f172a" stroke-width="3"/><rect x="37" y="28" width="22" height="16" fill="#facc15" stroke="#b45309" stroke-width="2.5"/><path d="M40 28 V12 Q48 2 56 12 V28Z" fill="${c}" stroke="${shade(c, -70)}" stroke-width="2.5" stroke-linejoin="round"/></g>`],
-    shadow: [150, 146, c => `<g transform="rotate(-38 48 48)"><rect x="43" y="34" width="10" height="56" rx="5" fill="#f9a8d4" stroke="#be185d" stroke-width="2.5"/><rect x="40" y="26" width="16" height="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/><path d="M40 26 Q38 6 48 2 Q58 6 56 26Z" fill="${c}" stroke="${shade(c, -70)}" stroke-width="2.5" stroke-linejoin="round"/></g>`],
-    blush: [150, 188, c => `<g transform="rotate(-38 48 48)"><rect x="43" y="44" width="10" height="46" rx="5" fill="#c4b5fd" stroke="#6d28d9" stroke-width="2.5"/><circle cx="48" cy="26" r="22" fill="${c}" stroke="${shade(c, -60)}" stroke-width="2.5"/><circle cx="41" cy="19" r="6" fill="#fff" opacity=".5"/></g>`],
-    paint: [176, 176, () => `<g transform="rotate(-38 48 48)"><rect x="43" y="36" width="10" height="54" rx="5" fill="#fde047" stroke="#b45309" stroke-width="2.5"/><rect x="41" y="26" width="14" height="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/><path d="M41 26 Q41 8 48 2 Q55 8 55 26Z" fill="#a855f7" stroke="#6b21a8" stroke-width="2.5" stroke-linejoin="round"/></g>`],
+  // ---------- painting her make-up ----------
+  // She does it herself: pick a tool and a colour, then rub it on with a finger. Every tool has its own
+  // place (the lips, the eyelids, the cheeks...) and the colour never leaves it, however wild the finger goes.
+  // The paint is a little picture (#mk) that sits between the two parts of her face; MK says where.
+  const mk = $('mk'), mx = mk.getContext('2d');
+  const arcs = (cx, cy, rx, ry) => `M${cx - rx} ${cy} a${rx} ${ry} 0 1 0 ${rx * 2} 0 a${rx} ${ry} 0 1 0 ${-rx * 2} 0Z`;
+  // long lashes: little spikes fanning out along the top of each eye
+  const lashes = () => both(k => { const x = 150 - 32 * k, A = [x - 18 * k, 157], C = [x, 134], B = [x + 17 * k, 154]; let d = '';
+    [.04, .2, .36, .52, .68, .84].forEach((t, i) => {
+      const u = 1 - t, px = u * u * A[0] + 2 * u * t * C[0] + t * t * B[0], py = u * u * A[1] + 2 * u * t * C[1] + t * t * B[1];
+      const tx = 2 * u * (C[0] - A[0]) + 2 * t * (B[0] - C[0]), ty = 2 * u * (C[1] - A[1]) + 2 * t * (B[1] - C[1]), n = Math.hypot(tx, ty), ux = tx / n, uy = ty / n;
+      // the lash leans outwards, away from her nose
+      const len = 15 - i * 1.4, ox = -k * (1.05 - t), oy = -1, m = Math.hypot(ox, oy);
+      d += `M${f1(px - ux * 3.4)} ${f1(py - uy * 3.4)} L${f1(px + ox / m * len)} ${f1(py + oy / m * len)} L${f1(px + ux * 3.4)} ${f1(py + uy * 3.4)}Z `;
+    });
+    return d; });
+  // where each tool may paint
+  const ZONES = {
+    face: arcs(150, 150, 80, 76),
+    lips: LIPS,
+    lids: both(k => `M${150 - 57 * k} 159 Q${150 - 36 * k} 98 ${150 - 12 * k} 155 Q${150 - 32 * k} 136 ${150 - 57 * k} 159Z `),
+    cheeks: arcs(100, 187, 19, 13) + ' ' + arcs(200, 187, 19, 13),
+    liner: both(k => { const x = 150 - 32 * k; return `M${x + 17 * k} 153 Q${x} 131 ${x - 18 * k} 153 L${x - 31 * k} 143 L${x - 20 * k} 160 Q${x} 141 ${x + 17 * k} 158Z `; }),
+    lashes: lashes(),
   };
-  function dab(kind, color) {
-    // where that spot of her face is on the screen once the close-up has finished zooming in
-    const [x, y, art] = TOOLS[kind], d = $('doll'), r = $('scene').getBoundingClientRect();
-    const w = d.offsetWidth, h = d.offsetHeight, k = Math.min(w / 300, h / 520), z = d.classList.contains('closeup') ? 1.9 : 1;
-    const px = (w - 300 * k) / 2 + x * k, py = (h - 520 * k) / 2 + y * k;
-    const p = { x: r.left + d.offsetLeft + $('scene').clientLeft + w / 2 + (px - w / 2) * z, y: r.top + d.offsetTop + $('scene').clientTop + h * .08 + (py - h * .08) * z };
-    const t = document.createElement('div'); t.className = 'tool';
-    // (the tip of every tool is at its bottom left)
-    t.style.left = (p.x - r.left - 14) + 'px'; t.style.top = (p.y - r.top - 84) + 'px';
-    t.innerHTML = `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">${art(color && color !== 'none' ? color : '#ffffff')}</svg>`;
-    $('scene').appendChild(t); setTimeout(() => t.remove(), 800);
-    [0, 1, 2].forEach(i => T(900 + i * 120, .08, { type: 'triangle', vol: .06, delay: .12 + i * .14 }));
-    Kit.burst(p.x, p.y, ['✨', '💖'], 4, 60);
+  const ZONE = Object.fromEntries(Object.entries(ZONES).map(([k, d]) => [k, new Path2D(d)]));
+  //   zone: where it paints   r: how wide   a: how strong   soft: a powdery edge   how: 'glitter' (sparkles), 'sticker', 'wipe' or plain paint
+  const MAKEUP = {
+    lipstick: { icon: '💄', zone: 'lips', r: 8, a: 1, colors: ['#ef4444', '#ec4899', '#f472b6', '#fb923c', '#a855f7', '#9f1239', '#38bdf8'] },
+    gloss: { icon: '💋', zone: 'lips', r: 6, how: 'glitter', colors: ['#ffffff', '#ffd1e3', '#fff1b8'] },
+    shadow: { icon: '🎨', zone: 'lids', r: 9, a: .8, colors: ['#a78bfa', '#f472b6', '#38bdf8', '#34d399', '#facc15', '#fb923c', '#94a3b8'] },
+    liner: { icon: '✏️', zone: 'liner', r: 6, a: 1, colors: ['#1b1424', '#6b3e23', '#2563eb', '#7c3aed', '#0d9488', '#db2777'] },
+    mascara: { icon: '👁️', zone: 'lashes', r: 9, a: 1, colors: ['#1b1424', '#6b3e23', '#1d4ed8', '#7c3aed'] },
+    blush: { icon: '☺️', zone: 'cheeks', r: 15, a: .12, soft: true, colors: ['#fb7185', '#fda4af', '#fdba74', '#f0abfc', '#f87171'] },
+    glitter: { icon: '✨', zone: 'face', r: 10, how: 'glitter', colors: ['#fde047', '#f472b6', '#38bdf8', '#a78bfa', '#ffffff'] },
+    sticker: { icon: '🦋', zone: 'face', how: 'sticker', colors: ['heart', 'star', 'flower', 'butterfly', 'rainbow', 'gem'] },
+    crayon: { icon: '🖍️', zone: 'face', r: 3.2, a: 1, colors: ['#ef4444', '#fb923c', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#ffffff', '#1b1424'] },
+    sponge: { icon: '🧽', how: 'wipe', r: 13, colors: [] },
+  };
+  const brush = Object.fromEntries(Object.entries(MAKEUP).map(([k, t]) => [k, t.colors[0]])); // the colour on each tool
+  let makeupURL = saved.makeup || '';
+  function resetPaint() { mx.setTransform(MK.px, 0, 0, MK.px, -MK.x * MK.px, -MK.y * MK.px); }
+  resetPaint();
+  if (makeupURL) { const img = new Image(); img.onload = () => { mx.setTransform(1, 0, 0, 1, 0, 0); mx.drawImage(img, 0, 0, mk.width, mk.height); resetPaint(); }; img.src = makeupURL; }
+  function keepPaint() { try { makeupURL = mk.toDataURL('image/png'); saved.makeup = makeupURL; save.set(saved); } catch (e) {} }
+
+  const starD = (x, y, r, n = 5, inner = .46) => 'M' + Array.from({ length: n * 2 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r * inner : r; return f1(x + Math.cos(a) * q) + ' ' + f1(y + Math.sin(a) * q); }).join(' L') + 'Z';
+  const heartD = (x, y, s) => `M${x} ${y + s * .9} C${x - s * 1.7} ${y - s * .3} ${x - s * .6} ${y - s * 1.4} ${x} ${y - s * .4} C${x + s * .6} ${y - s * 1.4} ${x + s * 1.7} ${y - s * .3} ${x} ${y + s * .9}Z`;
+  // little pictures to stick on her face (drawn on any canvas, c = its 2d context)
+  function sticker(c, kind, x, y, s = 1) {
+    const fill = (d, col, edge) => { const p = new Path2D(d); c.fillStyle = col; c.fill(p); if (edge) { c.strokeStyle = edge; c.lineWidth = 1.4 * s; c.lineJoin = 'round'; c.stroke(p); } };
+    switch (kind) {
+      case 'heart': fill(heartD(x, y, 9 * s), '#ef4444', '#991b1b'); fill(arcs(x - 4 * s, y - 3 * s, 2 * s, 1.4 * s), 'rgba(255,255,255,.7)'); break;
+      case 'star': fill(starD(x, y, 11 * s), '#fde047', '#ca8a04'); break;
+      case 'flower': for (let i = 0; i < 5; i++) fill(arcs(x + Math.cos(i * 1.257) * 6.5 * s, y + Math.sin(i * 1.257) * 6.5 * s, 5 * s, 5 * s), '#f472b6', '#be185d'); fill(arcs(x, y, 4 * s, 4 * s), '#fde047', '#ca8a04'); break;
+      case 'butterfly': [[-7, -4, 8, 6.5, '#c084fc', '#7e22ce'], [7, -4, 8, 6.5, '#c084fc', '#7e22ce'], [-5.5, 6, 5.5, 5, '#f472b6', '#be185d'], [5.5, 6, 5.5, 5, '#f472b6', '#be185d']].forEach(([dx, dy, rx, ry, col, e]) => fill(arcs(x + dx * s, y + dy * s, rx * s, ry * s), col, e));
+        fill(arcs(x, y, 1.8 * s, 8.5 * s), '#7e22ce'); fill(arcs(x - 8 * s, y - 5 * s, 1.8 * s, 1.8 * s), '#fde047'); fill(arcs(x + 8 * s, y - 5 * s, 1.8 * s, 1.8 * s), '#fde047'); break;
+      case 'rainbow': ['#ef4444', '#facc15', '#22c55e', '#3b82f6'].forEach((col, i) => { c.beginPath(); c.arc(x, y + 5 * s, (12 - i * 3) * s, Math.PI, 0); c.strokeStyle = col; c.lineWidth = 3.2 * s; c.stroke(); });
+        fill(arcs(x - 12 * s, y + 6 * s, 3.6 * s, 3.6 * s), '#fff'); fill(arcs(x + 12 * s, y + 6 * s, 3.6 * s, 3.6 * s), '#fff'); break;
+      case 'gem': fill(`M${x} ${y - 9 * s} L${x + 8 * s} ${y} L${x} ${y + 9 * s} L${x - 8 * s} ${y}Z`, '#38bdf8', '#0369a1'); fill(`M${x} ${y - 9 * s} L${x + 3 * s} ${y} L${x} ${y + 9 * s} L${x - 3 * s} ${y}Z`, 'rgba(255,255,255,.45)'); break;
+    }
   }
+  // one touch of the tool at (x, y) on her face
+  function touch(name, x, y) {
+    const t = MAKEUP[name], col = brush[name];
+    mx.save();
+    if (t.how === 'wipe') { mx.globalCompositeOperation = 'destination-out'; mx.beginPath(); mx.arc(x, y, t.r, 0, 7); mx.fill(); mx.restore(); return; }
+    mx.clip(ZONE[t.zone]);
+    if (t.how === 'sticker') sticker(mx, col, x, y);
+    else if (t.how === 'glitter') {
+      for (let i = 0; i < 2; i++) {
+        const a = Math.random() * 7, d = Math.random() * t.r, gx = x + Math.cos(a) * d, gy = y + Math.sin(a) * d, r = 1.2 + Math.random() * 2.6;
+        mx.globalAlpha = .95; mx.fillStyle = Math.random() < .3 ? '#ffffff' : col; mx.fill(new Path2D(Math.random() < .6 ? starD(gx, gy, r, 4, .36) : arcs(gx, gy, r * .45, r * .45)));
+      }
+    } else if (t.soft) {
+      const g = mx.createRadialGradient(x, y, 0, x, y, t.r); g.addColorStop(0, col); g.addColorStop(1, col + '00');
+      mx.globalAlpha = t.a; mx.fillStyle = g; mx.beginPath(); mx.arc(x, y, t.r, 0, 7); mx.fill();
+    } else {
+      mx.globalAlpha = t.a; mx.fillStyle = col; mx.beginPath(); mx.arc(x, y, t.r, 0, 7); mx.fill();
+    }
+    mx.restore();
+  }
+  // the tool she is holding follows her finger (its tip is at the bottom left of the picture)
+  const HELD = {
+    lipstick: c => `<rect x="34" y="40" width="28" height="44" rx="5" fill="#334155" stroke="#0f172a" stroke-width="3"/><rect x="37" y="28" width="22" height="16" fill="#facc15" stroke="#b45309" stroke-width="2.5"/><path d="M40 28 V12 Q48 2 56 12 V28Z" fill="${c}" stroke="${shade(c, -70)}" stroke-width="2.5" stroke-linejoin="round"/>`,
+    gloss: c => `<rect x="40" y="34" width="16" height="52" rx="7" fill="#fbcfe8" stroke="#be185d" stroke-width="2.5"/><rect x="43" y="24" width="10" height="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><path d="M44 24 Q42 8 48 3 Q54 8 52 24Z" fill="${c}" stroke="#be185d" stroke-width="2" stroke-linejoin="round"/>`,
+    shadow: c => `<rect x="43" y="34" width="10" height="56" rx="5" fill="#f9a8d4" stroke="#be185d" stroke-width="2.5"/><rect x="40" y="26" width="16" height="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/><path d="M40 26 Q38 6 48 2 Q58 6 56 26Z" fill="${c}" stroke="${shade(c, -70)}" stroke-width="2.5" stroke-linejoin="round"/>`,
+    liner: c => `<rect x="42" y="22" width="12" height="66" rx="3" fill="#fde047" stroke="#b45309" stroke-width="2.5"/><path d="M42 22 L48 2 L54 22Z" fill="#f1d3a8" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/><path d="M45.5 10 L48 2 L50.5 10Z" fill="${c}"/>`,
+    mascara: c => `<rect x="41" y="46" width="14" height="44" rx="6" fill="#7c3aed" stroke="#4c1d95" stroke-width="2.5"/><rect x="45.5" y="26" width="5" height="22" fill="#94a3b8"/><path d="M42 26 h12 M41 21 h14 M41 16 h14 M42 11 h12 M44 6 h8" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`,
+    blush: c => `<rect x="43" y="44" width="10" height="46" rx="5" fill="#c4b5fd" stroke="#6d28d9" stroke-width="2.5"/><circle cx="48" cy="26" r="22" fill="${c}" stroke="${shade(c, -60)}" stroke-width="2.5"/><circle cx="41" cy="19" r="6" fill="#fff" opacity=".5"/>`,
+    glitter: c => `<rect x="44" y="30" width="8" height="60" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>` + star5(48, 18, 17, c, 'stroke="#ca8a04" stroke-width="2.5"'),
+    crayon: c => `<rect x="40" y="24" width="16" height="64" rx="3" fill="${c}" stroke="${shade(c, -80)}" stroke-width="2.5"/><rect x="40" y="46" width="16" height="22" fill="#fff" opacity=".55"/><path d="M40 24 L48 4 L56 24Z" fill="${c}" stroke="${shade(c, -80)}" stroke-width="2.5" stroke-linejoin="round"/>`,
+    sponge: () => `<rect x="22" y="6" width="52" height="40" rx="12" fill="#fde047" stroke="#b45309" stroke-width="3"/><circle cx="36" cy="20" r="4" fill="#facc15"/><circle cx="54" cy="16" r="3" fill="#facc15"/><circle cx="60" cy="32" r="5" fill="#facc15"/><circle cx="40" cy="34" r="3" fill="#facc15"/>`,
+  };
+  const held = document.createElement('div'); held.className = 'held'; held.hidden = true; document.body.appendChild(held);
+  function hold(name, e) {
+    if (!HELD[name]) { held.hidden = true; return; }
+    if (held.dataset.tool !== name + brush[name]) { held.dataset.tool = name + brush[name]; held.innerHTML = `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(${name === 'sponge' ? 0 : -38} 48 48)">${HELD[name](brush[name] || '#fff')}</g></svg>`; }
+    held.hidden = false; held.style.left = (e.clientX - (name === 'sponge' ? 48 : 20)) + 'px'; held.style.top = (e.clientY - (name === 'sponge' ? 26 : 12)) + 'px';
+  }
+  let last = null, painted = false, tick = 0;
+  const spot = e => { const b = mk.getBoundingClientRect(); return [MK.x + (e.clientX - b.left) / b.width * MK.size, MK.y + (e.clientY - b.top) / b.height * MK.size]; };
+  function rub(e) {
+    const [x, y] = spot(e), t = MAKEUP[sub];
+    if (t.how === 'sticker') { if (!last) { touch(sub, x, y); Kit.sfx.pop(); Kit.burst(e.clientX, e.clientY, ['✨'], 3, 50); painted = true; } last = [x, y]; return; }
+    const from = last || [x, y], n = Math.max(1, Math.ceil(Math.hypot(x - from[0], y - from[1]) / (t.how === 'glitter' ? 5 : 2.5)));
+    for (let i = 1; i <= n; i++) touch(sub, from[0] + (x - from[0]) * i / n, from[1] + (y - from[1]) * i / n);
+    last = [x, y]; painted = true;
+    // a soft brushing sound, now and then
+    if (Date.now() - tick > 130) { tick = Date.now(); Kit.tone(t.how === 'wipe' ? 260 : 620 + Math.random() * 260, .06, { type: 'triangle', vol: .035 }); }
+  }
+  mk.addEventListener('pointerdown', e => {
+    if (sec !== 'makeup') return;
+    e.preventDefault(); try { mk.setPointerCapture(e.pointerId); } catch (err) {}
+    last = null; hold(sub, e); rub(e);
+  });
+  mk.addEventListener('pointermove', e => { if (sec !== 'makeup' || !e.buttons && e.pointerType === 'mouse') return; if (last) { hold(sub, e); rub(e); } });
+  const lift = () => { held.hidden = true; if (last && painted) keepPaint(); last = null; painted = false; };
+  mk.addEventListener('pointerup', lift); mk.addEventListener('pointercancel', lift);
+  // a dotted line shows where the tool in her hand paints
+  function paintHint() {
+    const t = sec === 'makeup' && MAKEUP[sub], z = t && t.zone && t.zone !== 'face' ? ZONES[t.zone] : '';
+    $('mkHint').innerHTML = z ? `<path d="${z}" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round"/><path class="du-march" d="${z}" fill="none" stroke="#c026d3" stroke-width="1.8" stroke-dasharray="4 4" stroke-linejoin="round"/>` : '';
+  }
+  // the colours (or stickers) of the tool, and for the sponge a button that washes everything off
+  function paintMakeup(opts) {
+    const t = MAKEUP[sub];
+    for (const c of t.colors) {
+      const b = document.createElement('button'), sel = brush[sub] === c;
+      if (t.how === 'sticker') {
+        b.className = 'opt face' + (sel ? ' sel' : '');
+        const cv = document.createElement('canvas'); cv.width = cv.height = 120; const x = cv.getContext('2d'); x.scale(3, 3); sticker(x, c, 20, 20, 1.25); b.appendChild(cv);
+      } else { b.className = 'opt swatch' + (sel ? ' sel' : ''); b.style.background = c; }
+      b.setAttribute('aria-label', sub + ' ' + c);
+      b.onclick = () => { brush[sub] = c; Kit.sfx.pop(); paintPanel(); };
+      opts.appendChild(b);
+    }
+    if (t.how === 'wipe') {
+      const b = document.createElement('button'); b.className = 'opt'; b.textContent = '🫧'; b.setAttribute('aria-label', 'Wash everything off');
+      b.onclick = () => { mx.setTransform(1, 0, 0, 1, 0, 0); mx.clearRect(0, 0, mk.width, mk.height); resetPaint(); keepPaint(); Kit.sfx.whoosh(); Kit.burstAt(mk, ['🫧', '💧'], 10, 120); };
+      opts.appendChild(b);
+    }
+  }
+
+  SECTIONS[1][2] = Object.entries(MAKEUP).map(([k, t]) => [k, t.icon]);
 
   const patternDot = (p, c) => `<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg"><rect width="44" height="44" fill="${c}"/>${p === 'plain' ? '' : print(p, c, [-6, -4, 50, 48])}</svg>`;
   function paintPanel() {
@@ -633,7 +757,8 @@
       $('subs').appendChild(b);
     }
     const opts = $('opts'); opts.innerHTML = '';
-    for (const o of OPTIONS[sub]) {
+    if (sec === 'makeup') paintMakeup(opts);
+    else for (const o of OPTIONS[sub]) {
       const b = document.createElement('button');
       // a costume is "on" when its suit and its hat are
       const sel = sub === 'costume' ? look.dress === COSTUMES[o].dress && look.head === COSTUMES[o].head : look[sub] === o;
@@ -679,13 +804,12 @@
       if (what === 'top' || what === 'bottom') look.dress = 'none';
     }
     changed();
-    if (TOOLS[what]) dab(what, o);
   }
   function changed() {
     Kit.tone(450 + Math.random() * 400, .12, { type: 'triangle' });
     saved.girl = look; save.set(saved);
     paintScene(); paintPanel();
-    if (!TOOLS[sub]) Kit.burstAt($('doll'), ['✨', '⭐'], 5, 90);
+    Kit.burstAt($('doll'), ['✨', '⭐'], 5, 90);
     // a whole costume?
     const theme = Object.entries(COSTUMES).find(([, t]) => look.dress === t.dress && look.head === t.head);
     if (theme && theme[0] !== changed.last) {
@@ -725,7 +849,7 @@
       const x = (p.photoX != null ? p.photoX : p.x) / 100 * W - w / 2, y = p.y / 100 * H - (p.at === 'center' ? h / 2 : p.at === 'top' ? 0 : h);
       s += p.flip ? `<g transform="translate(${(x + w).toFixed(1)} ${y.toFixed(1)}) scale(-1 1)">${nest(a.svg, 0, 0, w, h)}</g>` : nest(a.svg, x, y, w, h);
     }
-    s += nest(dollSVG(look), W * .08, H * .04, W * .84, H * .96);
+    s += nest(dollSVG({ ...look, mk: makeupURL }), W * .08, H * .04, W * .84, H * .96);
     return s + '</svg>';
   }
   const loadImg = src => new Promise(ok => { const img = new Image(); img.onload = () => ok(img); img.onerror = () => ok(null); img.src = src; });
@@ -738,7 +862,7 @@
     try { img = await loadImg(svgURL(photoSVG(W, H))); } catch (e) {}
     if (img) { try { x.drawImage(img, 0, 0, W, H); } catch (e) { img = null; } }
     if (!img) {   // if the full picture can't be drawn, at least keep the doll
-      const doll = await loadImg(svgURL(dollSVG(look)));
+      const doll = await loadImg(svgURL(dollSVG({ ...look, mk: makeupURL })));
       if (doll) try { x.drawImage(doll, W * .08, H * .04, W * .84, H * .96); } catch (e) {}
     }
     return c;
