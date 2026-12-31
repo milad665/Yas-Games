@@ -28,7 +28,7 @@ search-engine friendly pages. See [docs/public-site.md](docs/public-site.md).
 | **Mirror Painter** | Paint once and a magic mirror copies it: butterfly, flower or snowflake symmetry, plus a gallery. |
 | **Doodle Puzzles** | Jigsaw puzzles from her own Magic Doodles and Mirror Painter pictures (4 to 12 pieces). |
 | **Cake Shop** | Stack layers, frost and decorate, count the candles, sing and blow them out. |
-| **Dress-Up Studio** | A salon and wardrobe in five rooms: hair (eight styles, any colour, skin and eye colour), make-up (lipstick, eyeshadow, blush, face paint, dabbed on in a close-up), clothes (dresses, tops, bottoms and shoes in ten colours and six prints, plus eight whole costumes), extras (hats, glasses, necklaces, things to hold, wings) and a place to go; then a photo. |
+| **Dress-Up Studio** | A salon and wardrobe in five rooms: hair (eight styles, any colour, skin and eye colour), make-up (painted on by hand in a close-up with ten tools: lipstick, gloss, eyeshadow, eyeliner, mascara, blush, glitter, stickers, a face crayon and a sponge; each tool only colours its own part of the face), clothes (dresses, tops, bottoms and shoes in ten colours and six prints, plus eight whole costumes), extras (hats, glasses, necklaces, things to hold, wings) and a place to go; then a photo. |
 | **Little Vet** | Help animal patients with the right tool; every tool named in English and Dutch. |
 | **Where's Teddy?** | Position words (on, under, next to, in, behind) by finding and placing Teddy. |
 | **Memory Match** | Flip cards to find pairs, from 6 up to 16 cards. |
